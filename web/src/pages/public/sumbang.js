@@ -18,8 +18,8 @@ async function viewSumbang(a, n, t) {
     l = n[0] || "";
   ((a.innerHTML = `${pageHeading("SALURAN SUMBANGAN", "Sumbang kepada PIBG", "Bayar terus ke akaun rasmi PIBG, kemudian maklumkan kepada Bendahari untuk dipadankan dengan penyata bank.")}
   <div class="toilet-grid"><article class="white-card"><h2>1. Bayar ke akaun rasmi PIBG</h2>
-    <dl class="pay-dl"><div><dt>Nama akaun</dt><dd>${esc(i.nama_akaun || "—")}</dd></div><div><dt>Bank</dt><dd>${esc(i.bank || "—")}</dd></div>${i.no_akaun ? `<div><dt>No. akaun</dt><dd>${esc(i.no_akaun)}</dd></div>` : ""}</dl>
     ${o ? `<img class="qr" src="${esc(o)}" alt="QR rasmi PIBG SMKA Wataniah">` : ""}
+    <dl class="pay-dl"><div><dt>Nama akaun</dt><dd>${esc(i.nama_akaun || "—")}</dd></div><div><dt>Bank</dt><dd>${esc(i.bank || "—")}</dd></div>${i.no_akaun ? `<div><dt>No. akaun</dt><dd>${esc(i.no_akaun)}</dd></div>` : ""}</dl>
     <p class="fine" style="text-align:center">Imbas dengan aplikasi bank atau e-dompet yang menyokong DuitNow QR. Menggunakan telefon ini? Simpan QR, kemudian pilih "imbas dari galeri" dalam aplikasi bank.<br><a class="secondary btn" href="${esc(o)}" download="QR-DuitNow-PIBG-SMKA-Wataniah.png" style="margin-top:8px">Simpan QR</a></p>
     <div class="note" style="margin-top:14px"><strong>Pastikan nama penerima betul.</strong><p>Jangan bayar kepada akaun peribadi. Akaun rasmi hanya seperti yang dipaparkan di sini.</p></div></article>
   <article class="white-card"><h2>2. Maklumkan sumbangan anda</h2><p class="fine top-gap">Nama dan telefon pilihan sahaja; tidak dipaparkan kepada umum.</p>

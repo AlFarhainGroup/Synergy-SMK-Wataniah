@@ -36,11 +36,11 @@ const seedSettings = [
   {
     key: "bayaran",
     value: {
-      bank: "Bank Contoh",
+      bank: null,
       nota: "Saluran sumbangan akan dipaparkan selepas QR, penerima dan akaun disahkan oleh Bendahari.",
       qr_path: null,
       disahkan: !0,
-      no_akaun: "0000000000",
+      no_akaun: null,
       nama_akaun: "PIBG SMKA Wataniah",
     },
     is_public: !0,
