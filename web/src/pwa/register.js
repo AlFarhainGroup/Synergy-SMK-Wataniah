@@ -81,6 +81,8 @@ function installButton() {
 }
 
 // ---- service worker + update prompt -------------------------------------------
+let updateRequested = false;
+
 function showUpdate(worker) {
   if (document.querySelector(".update-bar")) return;
   const bar = Object.assign(document.createElement("div"), {
@@ -88,15 +90,20 @@ function showUpdate(worker) {
     role: "status",
     innerHTML: '<span>Versi baharu SINERGY PIBG tersedia.</span><button type="button" class="primary">Muat semula</button>',
   });
-  bar.querySelector("button").onclick = () => worker.postMessage({ type: "SKIP_WAITING" });
+  bar.querySelector("button").onclick = () => {
+    updateRequested = true;
+    worker.postMessage({ type: "SKIP_WAITING" });
+  };
   document.body.append(bar);
 }
 
 async function registerWorker() {
   if (!("serviceWorker" in navigator) || !import.meta.env.PROD) return;
   let reloading = false;
+  // Reload only when the user asked for the new version. On a first visit the worker
+  // also takes control (clients.claim), and that must not reload the page.
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!reloading) {
+    if (updateRequested && !reloading) {
       reloading = true;
       location.reload();
     }
