@@ -13,7 +13,8 @@ function projectCard(a) {
   <div class="project-budget"><div><span>${esc(a.budget_label || "Anggaran cadangan")}</span><b>${a.is_fund ? "Dana terbuka" : rm(a.budget)}</b></div>
   ${a.budget_status === "diluluskan" ? tag("Bajet diluluskan", "ok") : tag("Untuk pertimbangan")}</div>
   <div class="project-footer">Kutipan disahkan: <b>${rm(a.kutipan)}</b> · Baki: <b>${rm(a.baki)}</b><br>${esc(a.status_text || "Kemajuan fizikal: belum disahkan")}</div>
-  <button class="secondary" data-go="projek/${esc(a.slug)}">Lihat butiran projek</button></article>`;
+  <div class="project-actions"><button class="secondary" data-go="projek/${esc(a.slug)}">Lihat butiran projek</button>
+  <button class="pay-btn" type="button" data-pay="${esc(a.slug)}" data-name="${esc(a.name)}" aria-label="Bayar sumbangan untuk ${esc(a.name)}">Bayar</button></div></article>`;
 }
 
 async function docListHtml(a) {

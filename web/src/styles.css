@@ -2143,6 +2143,31 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 @media (display-mode: standalone) { .install-btn { display: none; } }
 @media print { .install-btn, .net-banner, .update-bar { display: none !important; } }
 
+/* Project card: details + pay */
+.project-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+.pay-btn {
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 750;
+  background: var(--yellow);
+  color: #10271d;
+  border: 0;
+  cursor: pointer;
+}
+.pay-btn:hover {
+  filter: brightness(0.95);
+}
+@media print {
+  .pay-btn {
+    display: none;
+  }
+}
+
 /* Section tabs under the top bar: the pages of the current side-menu section (src/nav.js) */
 .subnav {
   display: flex;

@@ -34,6 +34,7 @@ import { viewSumbang } from "./pages/public/sumbang.js";
 import { viewDuaLangkah } from "./pages/public/dualangkah.js";
 import { mfaPending } from "./lib/mfa.js";
 import { markNav, renderPublicNav } from "./nav.js";
+import { openPayDialog } from "./pages/public/bayar.js";
 import {
   ADMIN_MENU,
   loadProfile,
@@ -185,6 +186,12 @@ async function init() {
     }),
     window.addEventListener("hashchange", route),
     document.addEventListener("click", (n) => {
+      const pay = n.target.closest("[data-pay]");
+      if (pay) {
+        n.preventDefault();
+        openPayDialog(pay.dataset.pay, pay.dataset.name || "");
+        return;
+      }
       const t = n.target.closest("[data-go]");
       if (t) {
         n.preventDefault();
