@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node security.test.mjs && node alerts.test.mjs",
+    "test": "node security.test.mjs && node alerts.test.mjs && node invite.test.mjs",
+    "test:invite": "node invite.test.mjs",
     "test:db": "node security.test.mjs",
     "test:alerts": "node alerts.test.mjs"
   },

@@ -71,6 +71,20 @@ sb.auth.refreshSession ??= async () => ok({});
 const signIn = sb.auth.signInWithPassword;
 sb.auth.signInWithPassword = async (args) => ((aal = "aal1"), signIn(args));
 
+// Invite button (Pengguna & peranan): the real one is the invite-admin Edge Function.
+const fnError = (status, error) => ({ data: null, error: { message: "Edge Function returned a non-2xx status code", context: { status, json: async () => ({ error }) } } });
+sb.functions = {
+  invoke: async (name, { body } = {}) => {
+    if (name !== "invite-admin") return fnError(404, "Fungsi tidak wujud.");
+    const email = String(body?.email || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return fnError(400, "E-mel tidak sah.");
+    if (!body?.roles?.length) return fnError(400, "Pilih sekurang-kurangnya satu peranan.");
+    const existed = db.admin_users.some((u) => u.email === email);
+    rpcHandlers.grant_admin({ p_email: email, p_full_name: String(body.full_name || "").trim(), p_roles: body.roles });
+    return { data: { status: existed ? "existing" : "invited", email }, error: null };
+  },
+};
+
 rpcHandlers.my_mfa_status = () => ({
   has_factor: factor?.status === "verified",
   aal,

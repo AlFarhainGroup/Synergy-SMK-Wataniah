@@ -96,6 +96,7 @@ tests/                service-worker rules and unit tests (bank matching, share 
 | Donations | "Import penyata bank (CSV)": reads the statement in the browser and suggests matches (same amount, date within ±3 days, reference first); each one is confirmed with two clicks | DON-05 |
 | Security | Two-step sign-in with an authenticator app (Akaun saya). Required by the database for approvals once turned on; the dashboard reminds YDP, Bendahari and superadmin | ADM-06 |
 | Sharing | WhatsApp/Facebook share links go through `/api/share?id=…` (a Vercel function), so each announcement shows its own title, summary and picture | ANN-03 |
+| Users | "Undang & beri peranan": the superadmin types an e-mail, name and roles; the site sends the invite and saves the roles in one step (Edge Function `invite-admin`) | ADM-01, ADM-02 |
 | Admin | MAT financial report (CSV and printable/PDF); dashboard shows MAT tasks due this week and approved spending without a receipt | FIN-06, ADM-05, DOC-03 |
 | Fixes | Only YDP / Bendahari can mark phase progress as verified (matches the database rule) | PRJ-03 |
 

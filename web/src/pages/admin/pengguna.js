@@ -1,6 +1,21 @@
 import { esc } from "../../lib/format.js";
 import { LABELS } from "../../lib/labels.js";
 import { sb, unwrap } from "../../lib/supabase.js";
+
+// Calls the invite-admin Edge Function and turns its error into a readable message.
+async function inviteAdmin(body) {
+  const { data, error } = await sb.functions.invoke("invite-admin", { body });
+  if (!error) return data;
+  let msg = error.message || "Ralat.";
+  try {
+    const j = await error.context?.json?.();
+    if (j?.error) msg = j.error;
+  } catch {
+    // keep the generic message
+  }
+  if (/Failed to send|fetch/i.test(msg)) msg = "Fungsi jemputan tidak dapat dihubungi. Semak sambungan internet dan cuba lagi.";
+  throw new Error(msg);
+}
 import { closeDialog, formData, openDialog, tag, toast } from "../../lib/ui.js";
 import { adminHeading, refresh, run, setNamesCache } from "./common.js";
 
@@ -19,12 +34,13 @@ async function adminUsers(a, n, t) {
           `<label class="check"><input type="checkbox" data-multi="1" name="roles" value="${d}" ${l.includes(d) ? "checked" : ""}> ${esc(u)}</label>`,
       )
       .join("");
-  ((a.innerHTML = `${adminHeading("Pengguna & peranan", "Hanya superadmin. Cipta akaun dahulu di Supabase › Authentication › Users, kemudian beri peranan di sini.")}
-  <div class="toilet-grid"><article class="white-card"><h2>Beri akses pentadbir</h2><form id="u-form">
+  ((a.innerHTML = `${adminHeading("Pengguna & peranan", "Hanya superadmin. Undang AJK atau PIC dengan e-mel mereka; sistem menghantar e-mel jemputan dan memberi peranan sekali gus.")}
+  <div class="toilet-grid"><article class="white-card"><h2>Undang pentadbir / PIC</h2><form id="u-form">
     <label for="u-email">E-mel akaun</label><input id="u-email" name="email" type="email" required>
     <label for="u-name">Nama penuh</label><input id="u-name" name="full_name" required minlength="2" maxlength="120">
     <fieldset class="roles"><legend>Peranan</legend>${i()}</fieldset>
-    <button class="primary" type="submit">Simpan akses</button></form></article>
+    <button class="primary" type="submit">Undang & beri peranan</button>
+    <p class="fine">Mereka akan menerima e-mel jemputan, klik pautan dan tetapkan kata laluan. Pautan sah sekali sahaja; jika tamat tempoh, undang semula. Jika akaun sudah wujud, hanya peranan dikemas kini.</p></form></article>
   <article class="white-card"><h2>Panduan peranan</h2><ul class="impact-list">
     <li><b>YDP & Bendahari</b>: pelulus kewangan. Lantik sekurang-kurangnya dua orang supaya semakan berganda boleh berjalan.</li>
     <li><b>Penyaring aduan</b>: menyaring dan mengurus aduan. <b>Lihat identiti pengadu</b> diberi kepada seorang dua sahaja.</li>
@@ -49,18 +65,20 @@ async function adminUsers(a, n, t) {
         toast("Pilih sekurang-kurangnya satu peranan.", "err");
         return;
       }
+      let res;
       (await run(
         l.submitter,
-        () =>
-          unwrap(
-            sb.rpc("grant_admin", {
-              p_email: d.email,
-              p_full_name: d.full_name,
-              p_roles: u,
-            }),
-          ),
-        "Akses disimpan.",
-      )) && refresh();
+        async () => {
+          res = await inviteAdmin({ email: d.email, full_name: d.full_name, roles: u });
+        },
+        "", // the message depends on the result, shown below
+      )) &&
+        (toast(
+          res?.status === "existing"
+            ? `Akaun ${res.email} sudah wujud. Peranan telah dikemas kini.`
+            : `Jemputan dihantar ke ${res?.email || d.email}. Mereka perlu klik pautan dalam e-mel untuk menetapkan kata laluan.`,
+        ),
+        refresh());
     }));
   const o = Object.fromEntries(e.map((l) => [l.user_id, l]));
   a.querySelector("tbody").onclick = (l) => {
