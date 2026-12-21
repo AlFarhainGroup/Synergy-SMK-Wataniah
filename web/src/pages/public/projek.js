@@ -123,6 +123,8 @@ async function renderProjectDetail(a, n, t) {
   <div class="metrics-grid"><div class="metric"><span>${e.is_fund ? "Jenis dana" : "Sasaran"}</span><b>${e.is_fund ? "Dana terbuka" : rm(e.budget)}</b></div><div class="metric"><span>Kutipan disahkan</span><b>${rm(e.kutipan)}</b></div>
     <div class="metric"><span>Perbelanjaan sebenar</span><b>${rm(e.perbelanjaan)}</b></div><div class="metric"><span>Baki tersedia</span><b>${rm(e.baki)}</b></div></div>
   ${e.is_fund ? "" : `<div class="sim-progress"><progress max="100" value="${pct(e.kutipan, e.budget).toFixed(1)}"></progress><p>${pct(e.kutipan, e.budget).toFixed(1)}% dana terkumpul · Baki sasaran ${rm(Math.max(0, e.budget - e.kutipan))}</p></div>`}
+  <div class="derma-cta"><div><strong>Bantu projek ini</strong><p>${e.is_fund || e.budget - e.kutipan <= 0 ? "Setiap sumbangan direkod dan dipaparkan selepas disahkan oleh dua pegawai." : `Masih diperlukan ${rm(Math.max(0, e.budget - e.kutipan))}. Setiap sumbangan direkod dan dipaparkan selepas disahkan.`}</p></div>
+  <button class="pay-btn" type="button" data-pay="${esc(e.slug)}" data-name="${esc(e.name)}">Derma</button></div>
   ${
     c.length
       ? `<div class="toilet-grid"><article class="white-card"><h2>Skop & hasil disasarkan</h2><div class="scope-list">${c.map((r, k) => `<div><span class="scope-symbol">${String(k + 1).padStart(2, "0")}</span><div><h3>${esc(r.title)}</h3><p>${esc(r.text)}</p></div></div>`).join("")}</div></article>
