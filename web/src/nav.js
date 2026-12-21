@@ -74,3 +74,35 @@ export function markNav(view) {
   const cur = sub.querySelector(".on");
   sub.scrollWidth > sub.clientWidth && cur && (sub.scrollLeft = cur.offsetLeft - 20);
 }
+
+// Phones (≤700px): the side menu becomes a drawer opened by "☰ Menu" in the top bar.
+const PHONE = "(max-width: 700px)";
+export function initMobileNav() {
+  const sidebar = qs(".sidebar");
+  sidebar.id ||= "sidebar";
+  const btn = Object.assign(document.createElement("button"), {
+    type: "button",
+    className: "menu-toggle",
+    innerHTML: '<span aria-hidden="true">☰</span> Menu',
+  });
+  btn.setAttribute("aria-controls", sidebar.id);
+  btn.setAttribute("aria-expanded", "false");
+  qs(".topbar").prepend(btn);
+  const backdrop = Object.assign(document.createElement("div"), { className: "nav-backdrop" });
+  document.body.append(backdrop);
+
+  const setOpen = (open) => {
+    document.body.classList.toggle("nav-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    // Focus once the drawer is visible (it is hidden until the class applies).
+    open && setTimeout(() => (sidebar.querySelector("a.active") || sidebar.querySelector("nav a[href]"))?.focus({ preventScroll: true }), 60);
+  };
+  const close = () => document.body.classList.contains("nav-open") && (setOpen(false), btn.focus({ preventScroll: true }));
+  btn.onclick = () => setOpen(!document.body.classList.contains("nav-open"));
+  backdrop.onclick = close;
+  sidebar.addEventListener("click", (e) => e.target.closest("a[href]") && setOpen(false));
+  document.addEventListener("keydown", (e) => e.key === "Escape" && close());
+  window.addEventListener("hashchange", () => setOpen(false));
+  // Leaving the phone layout (rotate, resize) must not leave the page locked.
+  matchMedia(PHONE).addEventListener("change", (m) => !m.matches && setOpen(false));
+}

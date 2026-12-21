@@ -33,7 +33,7 @@ import { viewSemak } from "./pages/public/semak.js";
 import { viewSumbang } from "./pages/public/sumbang.js";
 import { viewDuaLangkah } from "./pages/public/dualangkah.js";
 import { mfaPending } from "./lib/mfa.js";
-import { markNav, renderPublicNav } from "./nav.js";
+import { initMobileNav, markNav, renderPublicNav } from "./nav.js";
 import { openPayDialog } from "./pages/public/bayar.js";
 import {
   ADMIN_MENU,
@@ -154,6 +154,7 @@ async function route() {
 
 async function init() {
   renderPublicNav();
+  initMobileNav();
   const { data: a } = await sb.auth.getSession();
   // Invite and password-reset links: ask for a password first. Expired links: say so.
   if (AUTH_LINK.error) {
