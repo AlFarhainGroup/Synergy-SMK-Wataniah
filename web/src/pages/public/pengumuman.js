@@ -56,6 +56,7 @@ function cardHtml(a) {
   return `<article class="white-card ann-card${a.pinned ? " pinned" : ""}">
     <div class="ann-meta">${tag(LABELS.ann_category[a.category] || a.category, a.category === "mesyuarat" ? "info" : "")}
       ${a.pinned ? tag("Penting", "warn") : ""}<small>${fmtDate(a.published_at)}</small></div>
+    ${a.category === "poster" && a.image_path ? `<a href="#pengumuman/${esc(a.id)}" class="ann-thumb"><img src="${esc(publicUrl("awam", a.image_path))}" alt="Poster: ${esc(a.title)}" loading="lazy"></a>` : ""}
     <h3><a href="#pengumuman/${esc(a.id)}">${esc(a.title)}</a></h3>
     ${a.summary ? `<p>${esc(a.summary)}</p>` : ""}${whenHtml(a)}
   </article>`;
@@ -99,7 +100,7 @@ export async function viewPengumuman(main, params, alive) {
       <article class="white-card ann-detail">
         <p class="fine">Diterbitkan ${fmtDate(a.published_at)}</p>
         ${whenHtml(a)}
-        ${img ? `<img class="ann-image" src="${esc(img)}" alt="">` : ""}
+        ${img ? `<a href="${esc(img)}" target="_blank" rel="noopener" title="Buka gambar saiz penuh"><img class="ann-image${a.category === "poster" ? " poster" : ""}" src="${esc(img)}" alt="${a.category === "poster" ? "Poster: " + esc(a.title) : ""}"></a>` : ""}
         <div class="ann-body">${esc(a.body || "").replace(/\n/g, "<br>")}</div>
         <div class="actions" style="margin-top:18px">
           ${pdf ? `<a class="secondary button" href="${esc(pdf)}" target="_blank" rel="noopener">Muat turun lampiran (PDF)</a>` : ""}

@@ -12,7 +12,7 @@ const ADMIN_MENU = [
   ["transaksi", "Transaksi & kelulusan", "◎", ["ydp", "bendahari", "pic"], "dashboard"],
   ["sumbangan", "Notis sumbangan", "◈", ["ydp", "bendahari"], "dashboard"],
   ["dokumen", "Dokumen & bukti", "▣", ["ydp", "bendahari", "setiausaha", "pic"], "dashboard"],
-  ["pengumuman", "Berita & program", "✎", ["ydp", "setiausaha"], "announcements"],
+  ["pengumuman", "Berita & program", "✎", ["superadmin", "ydp", "setiausaha"], "announcements"],
   ["projek", "Projek & fasa", "▤", ["ydp", "setiausaha", "bendahari", "pic"], "projects"],
   ["tender", "Sebut harga & tender", "⚖", ["ydp", "bendahari", "setiausaha", "pic", "pengetua"], "projects"],
   ["tugasan", "Tugasan & MAT", "▦", ["ydp", "setiausaha", "pic"], "projects"],

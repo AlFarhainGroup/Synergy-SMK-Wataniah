@@ -22,10 +22,11 @@ Database for the SINERGY PIBG portal (PRD v2, section 11). Everything here runs 
 | `migrations/20261221001000_prd_v2_gaps.sql` | Identity views logged (ADU-09), monthly trend view (DSH-05), personal-data clean-up function (PRV-03) |
 | `migrations/20261221001100_prd_v2_should.sql` | Transfer slip with a donation notice (DON-03); two-step sign-in required for YDP, Bendahari and superadmin once they turn it on (ADM-06) |
 | `migrations/20261221001200_api_grants.sql` | Lets signed-in admins reach the tables (row-level security still decides what each role sees). Needed because new Supabase projects no longer grant this automatically |
+| `migrations/20261221001300_announcements_more.sql` | Announcements can be event posters, meeting schedules and seminars; the super admin, YDP and Setiausaha may add, change and delete them; public files up to 5 MB, PDF agendas and minutes allowed |
 | `retention_schedule.sql` | Runs the personal-data clean-up daily (run once; no secrets) |
 | `seed.sql` | Real starting content: settings, 5 projects, 3 phases, 15 tasks. No demo money, orders or complaints |
 | `bootstrap_first_admin.sql` | Makes you the first superadmin |
-| `tests/` | 156 automated checks: 129 database rules, 11 for the alert function and 16 for the invite function (no Supabase account needed) |
+| `tests/` | 164 automated checks: 137 database rules, 11 for the alert function and 16 for the invite function (no Supabase account needed) |
 
 ## Step 1 – Create the project
 
@@ -53,11 +54,12 @@ Database for the SINERGY PIBG portal (PRD v2, section 11). Everything here runs 
 10. `20261221001000_prd_v2_gaps.sql`
 11. `20261221001100_prd_v2_should.sql`
 12. `20261221001200_api_grants.sql`
-13. `seed.sql`
+13. `20261221001300_announcements_more.sql`
+14. `seed.sql`
 
 Then, once, `retention_schedule.sql` (deletes aduan contacts, donor phones and order contacts after the PRD retention periods).
 
-**Inviting admins (Pengguna & peranan → Undang & beri peranan).** The `invite-admin` Edge Function deploys with the rest from GitHub and needs no secrets of yours. Supabase's built-in e-mail only delivers to members of your Supabase organisation and only a few per hour, so before inviting other AJK set your own sender in Authentication → Emails → SMTP Settings (for example a school Gmail account with an app password, Brevo or Resend). Also check Authentication → URL Configuration: Site URL is the live site and it is listed under Redirect URLs.
+**Inviting admins (Pengguna & peranan → Undang & beri peranan).** The `invite-admin` Edge Function is **not** deployed by the GitHub integration (it only applies migrations). Deploy it once from this folder with `npx supabase login` then `npx supabase functions deploy invite-admin --project-ref <your project ref>`; it needs no secrets of yours. Until then the button still saves roles for people who already have an account. Supabase's built-in e-mail only delivers to members of your Supabase organisation and only a few per hour, so before inviting other AJK set your own sender in Authentication → Emails → SMTP Settings (for example a school Gmail account with an app password, Brevo or Resend). Also check Authentication → URL Configuration: Site URL is the live site and it is listed under Redirect URLs.
 
 **Two-step sign-in (ADM-06).** In the dashboard, Authentication → Multi-Factor should have TOTP enabled (it is by default). Once a YDP, Bendahari or superadmin turns it on in "Akaun saya", the database gives them those roles only after the 6-digit code. If someone loses their phone, the project owner removes their authenticator in the SQL Editor so they can sign in with the password and set it up again:
 

@@ -2146,6 +2146,26 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   border: 0;
 }
 
+/* Event posters (Pengumuman): show the whole poster, never cropped */
+.ann-thumb {
+  display: block;
+  margin: 10px 0 4px;
+}
+.ann-thumb img {
+  display: block;
+  width: 100%;
+  max-height: 340px;
+  object-fit: contain;
+  background: #f4f6f5;
+  border-radius: 8px;
+}
+.ann-image.poster {
+  width: auto;
+  max-width: min(100%, 640px);
+  max-height: 85vh;
+  object-fit: contain;
+}
+
 /* Project detail: donate call-to-action under the fund progress */
 .derma-cta {
   display: flex;

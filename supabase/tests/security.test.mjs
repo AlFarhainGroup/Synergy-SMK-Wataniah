@@ -471,5 +471,27 @@ await ok("superadmin deactivates an account; it loses access", async () => {
 await ok("superadmin can list all admins", async () => (await as("sup", "select user_id from admin_users")).length >= 8);
 await rejects("a YDP cannot change roles directly", () => as("ydp", "update admin_users set roles = array['superadmin'] where user_id=$1 returning 1", [users.ydp]).then((r) => { if (!r.length) throw new Error("no rows (blocked by RLS)"); }), /no rows|denied|row-level/);
 
+console.log("\nPengumuman: posters, seminars, meetings (migration 1300)");
+let annId;
+await ok("superadmin adds an event poster", async () => {
+  annId = (await as("sup", "insert into announcements (title, category, status, image_path) values ('Poster Hari Sukan', 'poster', 'diterbitkan', 'pengumuman/poster.png') returning id"))[0].id;
+});
+await ok("superadmin updates it", async () => { await as("sup", "update announcements set title = 'Poster Hari Sukan 2027' where id = $1", [annId]); });
+await ok("seminar and meeting-schedule categories accepted (Setiausaha)", async () => {
+  await as("set", "insert into announcements (title, category, event_start, venue) values ('Seminar Keibubapaan', 'seminar', now() + interval '10 days', 'Dewan')");
+  await as("set", "insert into announcements (title, category, event_start) values ('Mesyuarat AJK Bil. 1', 'mesyuarat', now() + interval '7 days')");
+});
+await ok("published poster visible to the public", async () => eq((await as("anon", "select category from public_announcements where id = $1", [annId]))[0].category, "poster"));
+await rejects("unknown category refused", () => as("sup", "insert into announcements (title, category) values ('X x x', 'iklan')"), /check constraint/);
+await rejects("Bendahari cannot add announcements", () => as("bend", "insert into announcements (title, category) values ('Notis', 'makluman')"), /row-level security/);
+await ok("superadmin deletes it", async () => {
+  await as("sup", "delete from announcements where id = $1", [annId]);
+  eq((await db.query("select count(*)::int n from announcements where id = $1", [annId])).rows[0].n, 0);
+});
+await ok("public file bucket accepts PDF and 5 MB files", async () => {
+  const b = (await db.query("select file_size_limit, allowed_mime_types from storage.buckets where id = 'awam'")).rows[0];
+  eq(Number(b.file_size_limit), 5242880); eq(b.allowed_mime_types.includes("application/pdf"), true);
+});
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

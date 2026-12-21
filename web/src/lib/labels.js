@@ -124,9 +124,11 @@ const LABELS = {
     ditarik_balik: "Ditarik balik",
   },
   ann_category: {
-    makluman: "Makluman sekolah",
-    mesyuarat: "Mesyuarat",
+    poster: "Poster acara",
+    mesyuarat: "Jadual mesyuarat",
+    seminar: "Seminar / bengkel / taklimat",
     program: "Program / aktiviti",
+    makluman: "Makluman sekolah",
     bajet: "Gambaran bajet",
     sumbangan: "Kempen sumbangan",
   },
