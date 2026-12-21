@@ -33,8 +33,8 @@ create table storage.objects (id uuid primary key default gen_random_uuid(), buc
 alter table storage.objects enable row level security;
 grant usage on schema public, storage to anon, authenticated, service_role;
 grant all on storage.objects to anon, authenticated;
-alter default privileges in schema public grant all on tables to anon, authenticated;
-alter default privileges in schema public grant all on sequences to anon, authenticated;
+-- Like current Supabase projects with automatic table exposure turned off: no table
+-- privileges for API roles unless a migration grants them (the live project works this way).
 alter default privileges in schema public grant execute on functions to anon, authenticated;
 `);
 
@@ -435,6 +435,21 @@ await ok('PIC can still read ordinary evidence files', async () => {
 });
 await ok('old 8-argument calls still work', async () =>
   /^SBG-/.test((await as('anon', `select submit_donation_notice('tandas', 10, '2026-12-19', 'REF1', null, null, false, null) r`))[0].r.notice_no));
+
+console.log("\nAPI grants (migration 1200: no automatic table grants, as on the live project)");
+await ok("superadmin can read settings (the reported error)", async () => (await as("sup", "select key from settings")).length > 0);
+await ok("superadmin can update a settings row it owns", async () => { await as("sup", "update settings set value = value where key = (select key from settings where key not in ('bayaran','kedai') limit 1)"); });
+users.stranger = (await db.query("insert into auth.users (email) values ('stranger@test.my') returning id")).rows[0].id;
+await ok("signed-in user without an admin role sees no transactions or settings rows beyond public ones", async () => {
+  eq((await as("stranger", "select id from transactions")).length, 0);
+  eq((await as("stranger", "select key from settings where not is_public")).length, 0);
+});
+{ const pid = (await db.query("select id from projects limit 1")).rows[0].id;
+  await rejects("signed-in user without a role cannot add a transaction", () => as("stranger", "insert into transactions (txn_type, amount, txn_date, project_id) values ('kutipan', 1, current_date, $1)", [pid]), /row-level security|peranan|denied/i); }
+await rejects("no write access through public views", () => as("sup", "update public_products set name = name"), /permission denied/);
+await rejects("complaint contacts still not directly readable", () => as("sup", "select * from complaint_contacts"), /permission denied/);
+await rejects("audit log still insert-only", () => as("sup", "delete from audit_log"), /permission denied/);
+await rejects("anon still has no direct table access", () => as("anon", "select * from transactions"), /permission denied/);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
