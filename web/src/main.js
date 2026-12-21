@@ -33,6 +33,7 @@ import { viewSemak } from "./pages/public/semak.js";
 import { viewSumbang } from "./pages/public/sumbang.js";
 import { viewDuaLangkah } from "./pages/public/dualangkah.js";
 import { mfaPending } from "./lib/mfa.js";
+import { markNav, renderPublicNav } from "./nav.js";
 import {
   ADMIN_MENU,
   loadProfile,
@@ -133,17 +134,7 @@ async function route() {
     }
     ((o = t.slice(1)), (l = t[0]));
   }
-  (qsa("[data-view]").forEach((d) => {
-    const u = d.dataset.view === l;
-    // Phones: the menu is one horizontal strip; bring the current page into view.
-    const strip = u && d.closest("nav");
-    strip && strip.scrollWidth > strip.clientWidth &&
-      (strip.scrollLeft += d.getBoundingClientRect().left - strip.getBoundingClientRect().left - 16);
-    (d.classList.toggle("active", u),
-      u
-        ? d.setAttribute("aria-current", "page")
-        : d.removeAttribute("aria-current"));
-  }),
+  (markNav(l),
     (e.onclick = null),
     (e.innerHTML = '<p class="loading">Memuatkan…</p>'));
   try {
@@ -161,6 +152,7 @@ async function route() {
 }
 
 async function init() {
+  renderPublicNav();
   const { data: a } = await sb.auth.getSession();
   // Invite and password-reset links: ask for a password first. Expired links: say so.
   if (AUTH_LINK.error) {
