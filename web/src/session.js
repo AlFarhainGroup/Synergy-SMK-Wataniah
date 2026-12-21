@@ -4,31 +4,23 @@ import { qs } from "./lib/ui.js";
 import { hasRole, state } from "./state.js";
 import { loadMfa } from "./lib/mfa.js";
 
+// [route, label, icon, roles (empty = everyone), group]. Groups follow PRD v1:
+// admin dashboard (financial summary), announcements, school project & tender, aduan.
 const ADMIN_MENU = [
-  ["", "Papan kerja", "◫", []],
-  ["transaksi", "Transaksi & kelulusan", "◎", ["ydp", "bendahari", "pic"]],
-  ["sumbangan", "Notis sumbangan", "◈", ["ydp", "bendahari"]],
-  ["projek", "Projek & fasa", "▤", ["ydp", "setiausaha", "bendahari", "pic"]],
-  [
-    "dokumen",
-    "Dokumen & bukti",
-    "▣",
-    ["ydp", "bendahari", "setiausaha", "pic"],
-  ],
-  ["tugasan", "Tugasan & MAT", "▦", ["ydp", "setiausaha", "pic"]],
-  ["pengumuman", "Pengumuman & program", "✎", ["ydp", "setiausaha"]],
-  ["tender", "Sebut harga & tender", "⚖", ["ydp", "bendahari", "setiausaha", "pic", "pengetua"]],
-  ["aduan", "Aduan sulit", "◬", ["aduan_penyaring", "ydp", "pengetua"]],
-  ["kedai", "Kedai PIBG", "▧", ["kedai", "bendahari"]],
-  [
-    "tetapan",
-    "Tetapan laman",
-    "⚙",
-    ["superadmin", "ydp", "setiausaha", "bendahari", "kedai"],
-  ],
-  ["pengguna", "Pengguna & peranan", "☷", ["superadmin"]],
-  ["audit", "Log audit", "☰", ["ydp", "bendahari", "superadmin"]],
-  ["akaun", "Akaun saya", "◌", []],
+  ["", "Papan pemuka", "◫", [], "PAPAN PEMUKA & KEWANGAN"],
+  ["transaksi", "Transaksi & kelulusan", "◎", ["ydp", "bendahari", "pic"], "PAPAN PEMUKA & KEWANGAN"],
+  ["sumbangan", "Notis sumbangan", "◈", ["ydp", "bendahari"], "PAPAN PEMUKA & KEWANGAN"],
+  ["dokumen", "Dokumen & bukti", "▣", ["ydp", "bendahari", "setiausaha", "pic"], "PAPAN PEMUKA & KEWANGAN"],
+  ["pengumuman", "Berita & program", "✎", ["ydp", "setiausaha"], "PENGUMUMAN"],
+  ["projek", "Projek & fasa", "▤", ["ydp", "setiausaha", "bendahari", "pic"], "PROJEK SEKOLAH & TENDER"],
+  ["tender", "Sebut harga & tender", "⚖", ["ydp", "bendahari", "setiausaha", "pic", "pengetua"], "PROJEK SEKOLAH & TENDER"],
+  ["tugasan", "Tugasan & MAT", "▦", ["ydp", "setiausaha", "pic"], "PROJEK SEKOLAH & TENDER"],
+  ["aduan", "Aduan & laporan", "◬", ["aduan_penyaring", "ydp", "pengetua"], "ADUAN"],
+  ["kedai", "Kedai PIBG", "▧", ["kedai", "bendahari"], "LAIN-LAIN"],
+  ["tetapan", "Tetapan laman", "⚙", ["superadmin", "ydp", "setiausaha", "bendahari", "kedai"], "LAIN-LAIN"],
+  ["pengguna", "Pengguna & peranan", "☷", ["superadmin"], "LAIN-LAIN"],
+  ["audit", "Log audit", "☰", ["ydp", "bendahari", "superadmin"], "LAIN-LAIN"],
+  ["akaun", "Akaun saya", "◌", [], "LAIN-LAIN"],
 ];
 
 async function loadSettings() {
@@ -67,7 +59,8 @@ function renderChrome() {
         ([, , , n]) => !n.length || hasRole(...n),
       )
         .map(
-          ([n, t, e]) =>
+          ([n, t, e, , g], i, list) =>
+            (g !== list[i - 1]?.[4] ? `<p class="nav-head">${esc(g)}</p>` : "") +
             `<a href="#admin${n ? "/" + n : ""}" data-view="admin${n ? "/" + n : ""}">${e} <span>${esc(t)}</span></a>`,
         )
         .join("")));

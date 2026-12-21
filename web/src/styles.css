@@ -2143,6 +2143,35 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 @media (display-mode: standalone) { .install-btn { display: none; } }
 @media print { .install-btn, .net-banner, .update-bar { display: none !important; } }
 
+/* Side menu groups (PRD v1: dashboard, announcements, school project & tender, aduan) */
+.sidebar nav .nav-head {
+  margin: 18px 10px 2px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #aac6b9;
+}
+.sidebar nav .nav-head:first-child {
+  margin-top: 30px;
+}
+.sidebar nav a {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.sidebar nav {
+  gap: 3px;
+}
+@media (min-width: 701px) {
+  .sidebar nav a {
+    font-size: 15px;
+    gap: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .sidebar nav .nav-head {
+    display: none;
+  }
+}
+
 /* PRD ADM-06: authenticator enrolment */
 .mfa-qr { display: block; margin: 8px 0 12px; background: #fff; padding: 8px; border: 1px solid var(--line, #ddd); border-radius: 8px; }
 .mfa-secret { word-break: break-all; user-select: all; }

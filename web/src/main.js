@@ -135,6 +135,10 @@ async function route() {
   }
   (qsa("[data-view]").forEach((d) => {
     const u = d.dataset.view === l;
+    // Phones: the menu is one horizontal strip; bring the current page into view.
+    const strip = u && d.closest("nav");
+    strip && strip.scrollWidth > strip.clientWidth &&
+      (strip.scrollLeft += d.getBoundingClientRect().left - strip.getBoundingClientRect().left - 16);
     (d.classList.toggle("active", u),
       u
         ? d.setAttribute("aria-current", "page")
