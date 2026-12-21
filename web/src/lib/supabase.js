@@ -6,6 +6,15 @@
 // in demo mode and is not part of a production build that has keys.
 import { createClient } from "@supabase/supabase-js";
 
+// What an e-mail link (invite, password reset) brought in the address, read before the
+// Supabase client consumes it: { type: "invite" | "recovery" | ..., error: "..." }.
+export const AUTH_LINK = (() => {
+  const h = typeof location === "undefined" ? "" : location.hash.slice(1);
+  if (!/access_token|error_description|error_code/.test(h)) return {};
+  const p = new URLSearchParams(h);
+  return { type: p.get("type") || "", error: p.get("error_code") || p.get("error") || "", message: p.get("error_description") || "" };
+})();
+
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
 

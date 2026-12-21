@@ -6,6 +6,8 @@ import { refreshSession } from "../../session.js";
 import { state } from "../../state.js";
 
 async function viewLogin(a) {
+  const linkError = state.authLinkError;
+  state.authLinkError = ""; // show once
   if (state.profile) {
     location.replace("#admin");
     return;
@@ -13,6 +15,7 @@ async function viewLogin(a) {
   const n = state.session && !state.profile;
   ((a.innerHTML = `${pageHeading("PENTADBIR", "Log masuk pentadbir", "Untuk AJK PIBG yang dilantik sahaja. Ibu bapa tidak perlu log masuk.")}
   <div class="login-wrap white-card">
+  ${linkError ? `<div class="note bad" style="margin:0 0 16px" role="alert"><strong>Pautan tidak sah</strong><p>${esc(linkError)}</p></div>` : ""}
   ${n ? `<div class="note bad" style="margin:0 0 16px"><strong>Akaun belum diberi peranan</strong><p>Anda telah log masuk sebagai ${esc(state.session.user.email)}, tetapi akaun ini belum didaftarkan sebagai pentadbir. Hubungi superadmin SINERGY.</p><a class="secondary btn" href="#log-keluar">Log keluar</a></div>` : ""}
   <form id="login-form"><label for="l-email">E-mel</label><input id="l-email" name="email" type="email" required autocomplete="username">
   <label for="l-pass">Kata laluan</label><input id="l-pass" name="password" type="password" required autocomplete="current-password">

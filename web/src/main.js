@@ -6,7 +6,8 @@ import { viewStatistik } from "./pages/public/statistik.js";
 import { adminAnnouncements } from "./pages/admin/pengumuman.js";
 import { adminTenders } from "./pages/admin/tender.js";
 import { esc } from "./lib/format.js";
-import { sb } from "./lib/supabase.js";
+import { AUTH_LINK, sb } from "./lib/supabase.js";
+import { viewSetPassword } from "./pages/public/katalaluan.js";
 import { closeDialog, qs, qsa } from "./lib/ui.js";
 import { adminComplaints } from "./pages/admin/aduan.js";
 import { adminAccount } from "./pages/admin/akaun.js";
@@ -51,6 +52,7 @@ const PUBLIC_ROUTES = {
   semak: viewSemak,
   pengesahan: viewPengesahan,
   "log-masuk": viewLogin,
+  "kata-laluan": viewSetPassword,
   pengumuman: viewPengumuman,
   tender: viewTender,
   "statistik-aduan": viewStatistik,
@@ -149,6 +151,16 @@ async function route() {
 
 async function init() {
   const { data: a } = await sb.auth.getSession();
+  // Invite and password-reset links: ask for a password first. Expired links: say so.
+  if (AUTH_LINK.error) {
+    state.authLinkError = AUTH_LINK.error === "otp_expired"
+      ? "Pautan e-mel ini tidak sah atau telah tamat tempoh. Pautan hanya boleh digunakan sekali. Minta superadmin menghantar jemputan baharu, atau gunakan \"Lupa kata laluan\"."
+      : AUTH_LINK.message || "Pautan e-mel tidak dapat digunakan.";
+    history.replaceState(null, "", location.pathname + location.search + "#log-masuk");
+  } else if (a.session && ["invite", "recovery", "signup", "magiclink"].includes(AUTH_LINK.type)) {
+    state.recovery = !0;
+    history.replaceState(null, "", location.pathname + location.search + "#kata-laluan");
+  }
   ((state.session = a.session),
     await Promise.all([loadProfile(), loadSettings().catch(() => {})]),
     renderChrome(),
@@ -165,7 +177,7 @@ async function init() {
             ((l = t == null ? void 0 : t.user) == null ? void 0 : l.id) !== e ||
             n === "USER_UPDATED") &&
             (await loadProfile(), renderChrome()),
-          n === "PASSWORD_RECOVERY" && (location.hash = "admin/akaun"));
+          n === "PASSWORD_RECOVERY" && (location.hash = "kata-laluan"));
       }, 0);
     }),
     window.addEventListener("hashchange", route),
