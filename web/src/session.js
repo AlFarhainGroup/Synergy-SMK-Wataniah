@@ -29,9 +29,7 @@ async function loadSettings() {
   state.settings = Object.fromEntries(a.map((t) => [t.key, t.value || {}]));
   const n = state.settings.umum || {};
   (n.hala_tuju && (qs("#side-vision").textContent = n.hala_tuju),
-    (qs("#side-tag").textContent = n.mesyuarat_seterusnya || ""),
-    n.banner_tajuk && (qs("#banner-title").textContent = n.banner_tajuk),
-    n.banner_teks && (qs("#banner-text").textContent = n.banner_teks));
+    (qs("#side-tag").textContent = n.mesyuarat_seterusnya || ""));
 }
 
 async function loadProfile() {

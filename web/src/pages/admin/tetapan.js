@@ -45,7 +45,6 @@ async function adminSettings(a, n, t) {
     i
       ? `<article class="white-card"><h2>Umum</h2><form data-key="umum">
     ${d("umum", "hala_tuju", "Hala tuju", (r = e.umum) == null ? void 0 : r.hala_tuju, "textarea")}${d("umum", "mesyuarat_seterusnya", "Mesyuarat seterusnya (sisi menu)", (k = e.umum) == null ? void 0 : k.mesyuarat_seterusnya)}
-    ${d("umum", "banner_tajuk", "Tajuk banner", (b = e.umum) == null ? void 0 : b.banner_tajuk)}${d("umum", "banner_teks", "Teks banner", (m = e.umum) == null ? void 0 : m.banner_teks, "textarea")}
     <button class="primary" type="submit">Simpan</button></form></article>
   <article class="white-card"><h2>MAT</h2><form data-key="mat">
     ${d("mat", "tajuk", "Tajuk", (y = e.mat) == null ? void 0 : y.tajuk)}${d("mat", "sasaran", "Sasaran (jika tarikh belum muktamad)", (_ = e.mat) == null ? void 0 : _.sasaran)}
