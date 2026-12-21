@@ -76,6 +76,8 @@ const fnError = (status, error) => ({ data: null, error: { message: "Edge Functi
 sb.functions = {
   invoke: async (name, { body } = {}) => {
     if (name !== "invite-admin") return fnError(404, "Fungsi tidak wujud.");
+    // Tests can simulate "function not deployed yet" (Supabase gateway answers 404 NOT_FOUND).
+    if (globalThis.__demoInviteMissing) return { data: null, error: { message: "Edge Function returned a non-2xx status code", context: { status: 404, json: async () => ({ code: "NOT_FOUND", message: "Requested function was not found" }) } } };
     const email = String(body?.email || "").trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) return fnError(400, "E-mel tidak sah.");
     if (!body?.roles?.length) return fnError(400, "Pilih sekurang-kurangnya satu peranan.");

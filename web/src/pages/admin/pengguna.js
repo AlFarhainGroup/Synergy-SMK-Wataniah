@@ -7,11 +7,25 @@ async function inviteAdmin(body) {
   const { data, error } = await sb.functions.invoke("invite-admin", { body });
   if (!error) return data;
   let msg = error.message || "Ralat.";
+  let j = null;
   try {
-    const j = await error.context?.json?.();
+    j = await error.context?.json?.();
     if (j?.error) msg = j.error;
   } catch {
     // keep the generic message
+  }
+  // Function not deployed yet: give roles directly when the account already exists.
+  if (j?.code === "NOT_FOUND" || error.context?.status === 404) {
+    try {
+      await unwrap(sb.rpc("grant_admin", { p_email: body.email, p_full_name: body.full_name, p_roles: body.roles }));
+      return { status: "existing", email: String(body.email).trim().toLowerCase() };
+    } catch (e) {
+      throw new Error(
+        /belum berdaftar/i.test(e.message)
+          ? "Fungsi jemputan belum dipasang di Supabase, dan e-mel ini belum berdaftar. Sementara itu, jemput dahulu di Supabase › Authentication › Users › Invite, kemudian simpan semula di sini."
+          : e.message,
+      );
+    }
   }
   if (/Failed to send|fetch/i.test(msg)) msg = "Fungsi jemputan tidak dapat dihubungi. Semak sambungan internet dan cuba lagi.";
   throw new Error(msg);
