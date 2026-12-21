@@ -14,7 +14,7 @@ function projectCard(a) {
   ${a.budget_status === "diluluskan" ? tag("Bajet diluluskan", "ok") : tag("Untuk pertimbangan")}</div>
   <div class="project-footer">Kutipan disahkan: <b>${rm(a.kutipan)}</b> · Baki: <b>${rm(a.baki)}</b><br>${esc(a.status_text || "Kemajuan fizikal: belum disahkan")}</div>
   <div class="project-actions"><button class="secondary" data-go="projek/${esc(a.slug)}">Lihat butiran projek</button>
-  <button class="pay-btn" type="button" data-pay="${esc(a.slug)}" data-name="${esc(a.name)}" aria-label="Bayar sumbangan untuk ${esc(a.name)}">Bayar</button></div></article>`;
+  <button class="pay-btn" type="button" data-pay="${esc(a.slug)}" data-name="${esc(a.name)}" aria-label="Derma untuk ${esc(a.name)}">Derma</button></div></article>`;
 }
 
 async function docListHtml(a) {

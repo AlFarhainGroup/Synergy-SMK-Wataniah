@@ -90,7 +90,7 @@ async function renderProjectDetail(a, n, t) {
   if (!t()) return;
   const c = Array.isArray(e.scope) ? e.scope : [];
   a.innerHTML = `
-  ${pageHeading([LABELS.pillar[e.pillar], e.priority_label].filter(Boolean).join(" · ").toUpperCase(), e.name, "PIBG SMKA Wataniah, Machang", `<div class="actions"><button class="pay-btn" type="button" data-pay="${esc(e.slug)}" data-name="${esc(e.name)}">Bayar / sumbang kepada projek ini</button></div>`)}
+  ${pageHeading([LABELS.pillar[e.pillar], e.priority_label].filter(Boolean).join(" · ").toUpperCase(), e.name, "PIBG SMKA Wataniah, Machang", `<div class="actions"><button class="pay-btn" type="button" data-pay="${esc(e.slug)}" data-name="${esc(e.name)}">Derma kepada projek ini</button></div>`)}
   <div class="toilet-hero"><div class="hero-copy"><span class="hero-label">KEMAS KINI · ${esc(fmtDate(e.updated_at).toUpperCase())}</span>
     <h2>${esc(e.summary || e.name)}</h2><p>${esc(e.description || "")}</p>
     <div class="hero-number"><strong>${e.is_fund ? rm(e.kutipan) : rm(e.budget)}</strong><span>${esc(e.is_fund ? "Jumlah kutipan disahkan" : e.budget_label || "Anggaran")}<br>${e.budget_status === "diluluskan" ? "Bajet diluluskan AJK" : "Belum diluluskan sebagai bajet rasmi"}</span></div></div>
