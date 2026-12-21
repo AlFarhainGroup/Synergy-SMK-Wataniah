@@ -24,7 +24,7 @@ Database for the SINERGY PIBG portal (PRD v2, section 11). Everything here runs 
 | `retention_schedule.sql` | Runs the personal-data clean-up daily (run once; no secrets) |
 | `seed.sql` | Real starting content: settings, 5 projects, 3 phases, 15 tasks. No demo money, orders or complaints |
 | `bootstrap_first_admin.sql` | Makes you the first superadmin |
-| `tests/` | 134 automated checks: 123 database rules plus 11 for the alert function (no Supabase account needed) |
+| `tests/` | 140 automated checks: 129 database rules plus 11 for the alert function (no Supabase account needed) |
 
 ## Step 1 – Create the project
 

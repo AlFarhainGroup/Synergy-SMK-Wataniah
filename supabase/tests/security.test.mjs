@@ -451,5 +451,25 @@ await rejects("complaint contacts still not directly readable", () => as("sup", 
 await rejects("audit log still insert-only", () => as("sup", "delete from audit_log"), /permission denied/);
 await rejects("anon still has no direct table access", () => as("anon", "select * from transactions"), /permission denied/);
 
+console.log("\nSuperadmin manages admins (Pengguna & peranan)");
+const newId = (await db.query("insert into auth.users (email) values ('new.pic@test.my') returning id")).rows[0].id;
+users.newpic = newId;
+await ok("superadmin gives an invited account the PIC role", async () => {
+  await as("sup", "select grant_admin('New.PIC@test.my', 'Cikgu Baru', array['pic'])");
+  const r = (await db.query("select roles, active, email from admin_users where user_id=$1", [newId])).rows[0];
+  eq(r.roles.join(), "pic"); eq(r.active, true); eq(r.email, "new.pic@test.my");
+});
+await ok("the new PIC can use PIC features straight away", async () => eq((await as("newpic", "select (select public.has_role('pic')) ok"))[0].ok, true));
+await ok("superadmin edits roles (Ubah): PIC + Setiausaha", async () => {
+  await as("sup", "update admin_users set roles = array['pic','setiausaha'] where user_id=$1", [newId]);
+  eq((await db.query("select roles from admin_users where user_id=$1", [newId])).rows[0].roles.join(), "pic,setiausaha");
+});
+await ok("superadmin deactivates an account; it loses access", async () => {
+  await as("sup", "update admin_users set active = false where user_id=$1", [newId]);
+  eq((await as("newpic", "select (select public.is_admin()) ok"))[0].ok, false);
+});
+await ok("superadmin can list all admins", async () => (await as("sup", "select user_id from admin_users")).length >= 8);
+await rejects("a YDP cannot change roles directly", () => as("ydp", "update admin_users set roles = array['superadmin'] where user_id=$1 returning 1", [users.ydp]).then((r) => { if (!r.length) throw new Error("no rows (blocked by RLS)"); }), /no rows|denied|row-level/);
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
