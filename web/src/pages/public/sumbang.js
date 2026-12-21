@@ -5,25 +5,22 @@ import { closeDialog, formData, openDialog, toast } from "../../lib/ui.js";
 import { pageHeading } from "./shared.js";
 import { privacyHtml } from "./privacy.js";
 import { state } from "../../state.js";
+import { paymentChannel } from "../../lib/payment.js";
 
 async function viewSumbang(a, n, t) {
   const e = await unwrap(
     sb.from("public_project_summary").select("slug,name,is_fund").order("sort"),
   );
   if (!t()) return;
-  const i = state.settings.bayaran || {},
-    o = i.qr_path ? publicUrl("awam", i.qr_path) : "",
+  // Official channel: the PIBG DuitNow QR, or details saved by the Bendahari (src/lib/payment.js).
+  const i = paymentChannel(),
+    o = i.qr,
     l = n[0] || "";
-  if (!i.disahkan) {
-    a.innerHTML = `${pageHeading("SALURAN SUMBANGAN", "Sumbang kepada PIBG", "Sumbangan direkod mengikut projek dan dipaparkan selepas disahkan.")}
-    <article class="empty-state"><span class="step">◈</span><h2>Saluran sumbangan sedang disahkan</h2><p>${esc(i.nota || "Saluran sumbangan akan dipaparkan selepas disahkan oleh Bendahari.")}</p><button class="secondary" data-go="ketelusan">Lihat rekod ketelusan</button></article>`;
-    return;
-  }
   ((a.innerHTML = `${pageHeading("SALURAN SUMBANGAN", "Sumbang kepada PIBG", "Bayar terus ke akaun rasmi PIBG, kemudian maklumkan kepada Bendahari untuk dipadankan dengan penyata bank.")}
   <div class="toilet-grid"><article class="white-card"><h2>1. Bayar ke akaun rasmi PIBG</h2>
-    <dl class="pay-dl"><div><dt>Nama akaun</dt><dd>${esc(i.nama_akaun || "—")}</dd></div><div><dt>Bank</dt><dd>${esc(i.bank || "—")}</dd></div><div><dt>No. akaun</dt><dd>${esc(i.no_akaun || "—")}</dd></div></dl>
+    <dl class="pay-dl"><div><dt>Nama akaun</dt><dd>${esc(i.nama_akaun || "—")}</dd></div><div><dt>Bank</dt><dd>${esc(i.bank || "—")}</dd></div>${i.no_akaun ? `<div><dt>No. akaun</dt><dd>${esc(i.no_akaun)}</dd></div>` : ""}</dl>
     ${o ? `<img class="qr" src="${esc(o)}" alt="QR rasmi PIBG SMKA Wataniah">` : ""}
-    <p class="fine">${esc(i.nota || "")}</p>
+    <p class="fine" style="text-align:center">Imbas dengan aplikasi bank atau e-dompet yang menyokong DuitNow QR. Menggunakan telefon ini? Simpan QR, kemudian pilih "imbas dari galeri" dalam aplikasi bank.<br><a class="secondary btn" href="${esc(o)}" download="QR-DuitNow-PIBG-SMKA-Wataniah.png" style="margin-top:8px">Simpan QR</a></p>
     <div class="note" style="margin-top:14px"><strong>Pastikan nama penerima betul.</strong><p>Jangan bayar kepada akaun peribadi. Akaun rasmi hanya seperti yang dipaparkan di sini.</p></div></article>
   <article class="white-card"><h2>2. Maklumkan sumbangan anda</h2><p class="fine top-gap">Nama dan telefon pilihan sahaja; tidak dipaparkan kepada umum.</p>
   <form id="notice-form">

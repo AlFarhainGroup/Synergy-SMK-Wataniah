@@ -16,7 +16,8 @@ function serviceWorker() {
       const files = [
         "index.html",
         ...Object.keys(bundle).filter((f) => !f.endsWith(".map") && f !== "index.html"),
-        ...walk(publicDir).filter((f) => f !== "og-image.png"), // only used by link previews
+        // og-image: only for link previews; the payment QR (594 KB) loads when first shown.
+        ...walk(publicDir).filter((f) => f !== "og-image.png" && f !== "qr-duitnow-pibg.png"),
       ];
       const precache = [...new Set(files)].sort().map((f) => "./" + f);
       const template = fs.readFileSync(path.resolve("src/pwa/sw-template.js"), "utf8");

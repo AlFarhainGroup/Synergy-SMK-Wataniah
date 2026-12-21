@@ -2143,6 +2143,15 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 @media (display-mode: standalone) { .install-btn { display: none; } }
 @media print { .install-btn, .net-banner, .update-bar { display: none !important; } }
 
+/* The DuitNow standee is portrait; keep it scannable but not taller than the window. */
+.qr.qr-official,
+.qr[src$="qr-duitnow-pibg.png"] {
+  max-width: 260px;
+  max-height: 60vh;
+  object-fit: contain;
+  border: 0;
+}
+
 /* Project card: details + pay */
 .project-actions {
   display: grid;
