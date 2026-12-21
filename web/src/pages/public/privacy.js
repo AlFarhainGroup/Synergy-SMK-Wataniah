@@ -9,9 +9,9 @@ const NOTICES = {
     extra: "Aduan yang melibatkan keselamatan murid juga dirujuk mengikut prosedur perlindungan sedia ada sekolah.",
   },
   sumbang: {
-    what: "Projek, amaun, tarikh dan rujukan bayaran, dan (pilihan) nama serta nombor telefon.",
+    what: "Projek, amaun, tarikh dan rujukan bayaran, dan (pilihan) nama, nombor telefon serta slip pindahan.",
     why: "Untuk memadankan sumbangan dengan penyata bank PIBG dan menghubungi anda jika ada pertanyaan.",
-    who: "Bendahari dan YDP sahaja. Nama dan telefon tidak dipaparkan kepada umum.",
+    who: "Bendahari dan YDP sahaja. Nama, telefon dan slip tidak dipaparkan kepada umum. Slip disimpan dalam storan peribadi.",
     keep: "Nombor telefon dipadam 24 bulan selepas sumbangan dipadankan.",
   },
   kedai: {

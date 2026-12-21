@@ -2,6 +2,7 @@ import { esc } from "./lib/format.js";
 import { sb, unwrap } from "./lib/supabase.js";
 import { qs } from "./lib/ui.js";
 import { hasRole, state } from "./state.js";
+import { loadMfa } from "./lib/mfa.js";
 
 const ADMIN_MENU = [
   ["", "Papan kerja", "◫", []],
@@ -43,8 +44,10 @@ async function loadSettings() {
 async function loadProfile() {
   if (!state.session) {
     state.profile = null;
+    state.mfa = null;
     return;
   }
+  await loadMfa();
   const { data: a } = await sb.rpc("my_profile");
   state.profile = a || null;
 }

@@ -73,6 +73,8 @@ src/pages/admin/      admin pages
 src/pwa/              service worker template and its registration (install, update, offline)
 src/demo/             sample data and in-browser stand-in for the database (demo mode only)
 src/styles.css        all styles
+api/share.js          Vercel function: link preview for one announcement (ANN-03)
+tests/                service-worker rules and unit tests (bank matching, share page); run `npm test`
 ```
 
 ## What's new in v2
@@ -90,13 +92,14 @@ src/styles.css        all styles
 | Fund analytics | 12-month trend of collections vs. spending, filter by project; table view for every chart | DSH-04, 05, NFR-06 |
 | Privacy | Notice on the aduan, donation and shop forms; identity views written to the audit log | PRV-01, ADU-09, PRV-04 |
 | Events | "Tambah ke kalendar" (.ics) on announcements with a date | ANN-06 |
+| Donations | Optional transfer slip (JPG, PNG or PDF, max 5 MB) with a donation notice, visible only to the Bendahari and YDP through a 5-minute link | DON-03 |
+| Donations | "Import penyata bank (CSV)": reads the statement in the browser and suggests matches (same amount, date within ±3 days, reference first); each one is confirmed with two clicks | DON-05 |
+| Security | Two-step sign-in with an authenticator app (Akaun saya). Required by the database for approvals once turned on; the dashboard reminds YDP, Bendahari and superadmin | ADM-06 |
+| Sharing | WhatsApp/Facebook share links go through `/api/share?id=…` (a Vercel function), so each announcement shows its own title, summary and picture | ANN-03 |
 | Admin | MAT financial report (CSV and printable/PDF); dashboard shows MAT tasks due this week and approved spending without a receipt | FIN-06, ADM-05, DOC-03 |
 | Fixes | Only YDP / Bendahari can mark phase progress as verified (matches the database rule) | PRJ-03 |
 
 ## Still to do
 
-- Receipt upload with a donation notice (DON-03) and anti-spam (Turnstile) on public forms: need a Cloudflare account.
-- Bank statement CSV import with suggested matches (DON-05).
-- Two-factor login for approvers (ADM-06).
-- Per-announcement link previews: WhatsApp reads only the site-wide tags, because pages are drawn by JavaScript.
+- Anti-spam (Cloudflare Turnstile) on public forms: needs a Cloudflare account.
 - The old compiled build in the project root (`index.html`, `assets/`) is the previous preview. It can be removed once `web/` is deployed.

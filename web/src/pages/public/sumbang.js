@@ -1,5 +1,6 @@
 import { esc, todayMYT } from "../../lib/format.js";
 import { publicUrl, sb, unwrap } from "../../lib/supabase.js";
+import { SLIP_ACCEPT, uploadSlip } from "../../lib/files.js";
 import { closeDialog, formData, openDialog, toast } from "../../lib/ui.js";
 import { pageHeading } from "./shared.js";
 import { privacyHtml } from "./privacy.js";
@@ -30,6 +31,8 @@ async function viewSumbang(a, n, t) {
     <label for="n-amount">Amaun (RM)</label><input id="n-amount" name="amount" type="number" min="1" max="1000000" step="0.01" required inputmode="decimal">
     <label for="n-date">Tarikh bayaran</label><input id="n-date" name="date" type="date" required max="${todayMYT()}" value="${todayMYT()}">
     <label for="n-ref">Rujukan bayaran (No. transaksi / DuitNow)</label><input id="n-ref" name="ref" maxlength="120">
+    <label for="n-slip">Slip / resit pindahan (pilihan)</label><input id="n-slip" name="slip" type="file" accept="${SLIP_ACCEPT}">
+    <p class="fine">JPG, PNG atau PDF, maksimum 5 MB. Hanya Bendahari dan YDP boleh melihatnya; tidak sekali-kali dipaparkan kepada umum.</p>
     <label for="n-name">Nama (pilihan)</label><input id="n-name" name="name" maxlength="120" autocomplete="name">
     <label for="n-phone">No. telefon (pilihan)</label><input id="n-phone" name="phone" maxlength="30" inputmode="tel" autocomplete="tel">
     <label class="check"><input type="checkbox" name="sponsor"> Ini tajaan syarikat / organisasi</label>
@@ -43,6 +46,7 @@ async function viewSumbang(a, n, t) {
         c = d.target.querySelector("button[type=submit]");
       c.disabled = !0;
       try {
+        const slip = await uploadSlip(d.target.querySelector("#n-slip").files[0]);
         const r = await unwrap(
           sb.rpc("submit_donation_notice", {
             p_project_slug: u.project,
@@ -53,6 +57,7 @@ async function viewSumbang(a, n, t) {
             p_phone: u.phone || null,
             p_is_sponsor: u.sponsor,
             p_website: u.website || null,
+            ...(slip ? { p_slip_path: slip } : {}),
           }),
         );
         ((openDialog(

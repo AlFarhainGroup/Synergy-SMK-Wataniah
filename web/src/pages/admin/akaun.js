@@ -1,6 +1,8 @@
 import { esc } from "../../lib/format.js";
 import { LABELS } from "../../lib/labels.js";
-import { formData, tag, toast } from "../../lib/ui.js";
+import { askConfirm, formData, tag, toast } from "../../lib/ui.js";
+import { MFA_ROLES, dropUnverified, verifiedFactor, verifyCode } from "../../lib/mfa.js";
+import { refreshSession } from "../../session.js";
 import { adminHeading, run } from "./common.js";
 import { hasRole, state } from "../../state.js";
 import { sb, unwrap } from "../../lib/supabase.js";
@@ -25,7 +27,58 @@ function alertCardHtml(p) {
     <button class="primary" type="submit" style="margin-top:14px">Simpan tetapan makluman</button></form></article>`;
 }
 
+// PRD ADM-06: turn two-step sign-in (authenticator app) on or off.
+function mfaCardHtml(factor) {
+  const needed = hasRole(...MFA_ROLES);
+  return `<article class="white-card" id="mfa-card"><h2>Pengesahan dua langkah</h2>
+  <p class="fine">Selepas kata laluan, anda perlu memasukkan kod 6 digit daripada aplikasi pengesah di telefon (contoh: Google Authenticator, Microsoft Authenticator).${needed ? " <b>Wajib disyorkan untuk YDP, Bendahari dan superadmin</b>: setelah diaktifkan, kelulusan dan pengurusan pengguna hanya boleh dibuat selepas kod disahkan." : ""}</p>
+  <p>${factor ? tag("Aktif", "ok") : tag("Tidak aktif")}</p>
+  <div id="mfa-body">${factor
+    ? '<button class="secondary" id="mfa-off" type="button">Matikan pengesahan dua langkah</button>'
+    : '<button class="primary" id="mfa-on" type="button">Aktifkan</button>'}</div></article>`;
+}
+
+function bindMfa(root, factor, rerender) {
+  const body = root.querySelector("#mfa-body");
+  if (!body) return;
+  const off = body.querySelector("#mfa-off");
+  off && (off.onclick = async () => {
+    if (!(await askConfirm("Matikan pengesahan dua langkah?", "Akaun anda akan dilindungi oleh kata laluan sahaja."))) return;
+    (await run(off, async () => {
+      const { error } = await sb.auth.mfa.unenroll({ factorId: factor.id });
+      if (error) throw error;
+      await sb.auth.refreshSession();
+      await refreshSession();
+    }, "Pengesahan dua langkah dimatikan.")) && rerender();
+  });
+  const on = body.querySelector("#mfa-on");
+  on && (on.onclick = async () => {
+    on.disabled = true;
+    try {
+      await dropUnverified();
+      const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "SINERGY " + new Date().toISOString().slice(0, 16) });
+      if (error) throw error;
+      body.innerHTML = `<ol class="fine"><li>Buka aplikasi pengesah dan imbas kod QR ini.</li><li>Masukkan kod 6 digit yang dipaparkan.</li></ol>
+        <img class="mfa-qr" src="${esc(data.totp.qr_code)}" alt="Kod QR untuk aplikasi pengesah" width="180" height="180">
+        <p class="fine">Tidak boleh imbas? Masukkan kunci ini secara manual: <code class="mfa-secret">${esc(data.totp.secret)}</code></p>
+        <form id="mfa-verify"><label for="mfa-new-code">Kod 6 digit</label><input id="mfa-new-code" name="code" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7">
+        <button class="primary" type="submit" style="margin-top:14px">Sahkan & aktifkan</button></form>`;
+      body.querySelector("#mfa-verify").onsubmit = async (e) => {
+        e.preventDefault();
+        (await run(e.submitter, async () => {
+          await verifyCode(data.id, formData(e.target).code);
+          await refreshSession();
+        }, "Pengesahan dua langkah diaktifkan.")) && rerender();
+      };
+    } catch (err) {
+      toast(err.message || String(err), "err");
+      on.disabled = false;
+    }
+  });
+}
+
 async function adminAccount(a) {
+  const factor = await verifiedFactor().catch(() => null);
   const showAlerts = hasRole(...ALERT_ROLES);
   const prefs = showAlerts ? await unwrap(sb.rpc("my_alert_prefs")).catch(() => null) : null;
   ((a.innerHTML = `${adminHeading("Akaun saya", state.recovery ? "Tetapkan kata laluan baharu anda." : "")}
@@ -34,7 +87,7 @@ async function adminAccount(a) {
   <article class="white-card"><h2>Tukar kata laluan</h2><form id="pw-form">
     <label for="pw1">Kata laluan baharu (min. 10 aksara)</label><input id="pw1" name="p1" type="password" required minlength="10" autocomplete="new-password">
     <label for="pw2">Ulang kata laluan</label><input id="pw2" name="p2" type="password" required minlength="10" autocomplete="new-password">
-    <button class="primary" type="submit" style="margin-top:14px">Simpan kata laluan</button></form></article>${showAlerts ? alertCardHtml(prefs) : ""}</div>`),
+    <button class="primary" type="submit" style="margin-top:14px">Simpan kata laluan</button></form></article>${mfaCardHtml(factor)}${showAlerts ? alertCardHtml(prefs) : ""}</div>`),
     (a.querySelector("#pw-form").onsubmit = async (n) => {
       n.preventDefault();
       const t = formData(n.target);
@@ -53,6 +106,7 @@ async function adminAccount(a) {
         "Kata laluan dikemas kini.",
       )) && ((state.recovery = !1), n.target.reset());
     }));
+  bindMfa(a, factor, () => adminAccount(a));
   const wa = a.querySelector("#wa-form");
   wa &&
     (wa.onsubmit = async (n) => {

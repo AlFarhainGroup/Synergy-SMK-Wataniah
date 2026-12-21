@@ -1,15 +1,19 @@
 // PRD ANN-03 / ANN-04: public announcements, events and tentative programme.
 import { esc, fmtDate, fmtDateTime } from "../../lib/format.js";
 import { LABELS } from "../../lib/labels.js";
-import { publicUrl, sb, unwrap } from "../../lib/supabase.js";
+import { DEMO, publicUrl, sb, unwrap } from "../../lib/supabase.js";
 import { tag } from "../../lib/ui.js";
 import { pageHeading } from "./shared.js";
 
 export const loadAnnouncements = () =>
   unwrap(sb.from("public_announcements").select("*").order("published_at", { ascending: false }).limit(100));
 
+// ANN-03: on the live site, share /api/share?id=… so WhatsApp shows this announcement's own
+// title and picture (see web/api/share.js); it forwards to #pengumuman/<id>.
 const shareLink = (a) => {
-  const url = location.origin + location.pathname + "#pengumuman/" + a.id;
+  const url = DEMO
+    ? location.origin + location.pathname + "#pengumuman/" + a.id
+    : location.origin + "/api/share?id=" + encodeURIComponent(a.id);
   return "https://wa.me/?text=" + encodeURIComponent(`${a.title}\n${url}`);
 };
 

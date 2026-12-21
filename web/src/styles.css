@@ -2142,3 +2142,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .install-steps { padding-left: 20px; line-height: 1.7; }
 @media (display-mode: standalone) { .install-btn { display: none; } }
 @media print { .install-btn, .net-banner, .update-bar { display: none !important; } }
+
+/* PRD ADM-06: authenticator enrolment */
+.mfa-qr { display: block; margin: 8px 0 12px; background: #fff; padding: 8px; border: 1px solid var(--line, #ddd); border-radius: 8px; }
+.mfa-secret { word-break: break-all; user-select: all; }

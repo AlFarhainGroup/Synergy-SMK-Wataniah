@@ -1,6 +1,7 @@
 import { esc, fmtDate, rm2 } from "../../lib/format.js";
 import { LABELS } from "../../lib/labels.js";
-import { sb, unwrap } from "../../lib/supabase.js";
+import { sb, signedUrl, unwrap } from "../../lib/supabase.js";
+import { openBankImport } from "./bankimport.js";
 import {
   askConfirm,
   closeDialog,
@@ -8,6 +9,7 @@ import {
   openDialog,
   statusTag,
   tag,
+  toast,
 } from "../../lib/ui.js";
 import {
   adminHeading,
@@ -48,6 +50,7 @@ async function adminDonations(a, n, t) {
     e,
     "admin/sumbangan",
   )}
+  <div class="actions" style="margin-bottom:14px"><button class="secondary" id="bank-import" type="button">Import penyata bank (CSV)</button></div>
   <div class="table-scroll white-card"><table><thead><tr><th>No.</th><th>Tarikh bayar</th><th>Projek</th><th class="right">Amaun</th><th>Rujukan</th><th>Penderma</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>
   ${
     o.length
@@ -56,7 +59,7 @@ async function adminDonations(a, n, t) {
             (
               r,
             ) => `<tr><td>${esc(r.notice_no)}</td><td>${fmtDate(r.paid_date)}</td><td>${esc(u[r.project_id] || "")}</td><td class="right">${rm2(r.amount)}</td>
-    <td>${esc(r.payment_ref || "—")}</td><td>${esc(r.donor_name || "Tanpa nama")}${r.donor_phone ? "<br><small>" + esc(r.donor_phone) + "</small>" : ""}${r.source_category === "tajaan" ? "<br>" + tag("Tajaan") : ""}</td>
+    <td>${esc(r.payment_ref || "—")}${r.slip_path ? `<br><button class="text-button" data-act="slip" data-id="${r.id}" type="button">Lihat slip</button>` : ""}</td><td>${esc(r.donor_name || "Tanpa nama")}${r.donor_phone ? "<br><small>" + esc(r.donor_phone) + "</small>" : ""}${r.source_category === "tajaan" ? "<br>" + tag("Tajaan") : ""}</td>
     <td>${statusTag("notice_status", r.status)}</td><td class="acts">${r.status === "baru" ? `<button class="mini ok" data-act="match" data-id="${r.id}">Padankan</button><button class="mini" data-act="nf" data-id="${r.id}">Tidak dijumpai</button><button class="mini" data-act="dup" data-id="${r.id}">Pendua</button>` : ""}</td></tr>`,
           )
           .join("")
@@ -64,10 +67,17 @@ async function adminDonations(a, n, t) {
   }
   </tbody></table></div>`;
   const c = Object.fromEntries(o.map((r) => [r.id, r]));
+  a.querySelector("#bank-import").onclick = () => openBankImport(u, refresh);
   a.querySelector("tbody").onclick = async (r) => {
     const k = r.target.closest("[data-act]");
     if (!k) return;
     const b = c[k.dataset.id];
+    if (k.dataset.act === "slip") {
+      // PRD DON-03: private slip, short-lived link (5 minutes).
+      const url = await signedUrl(b.slip_path, 300);
+      url ? window.open(url, "_blank", "noopener") : toast("Slip tidak dapat dibuka.", "err");
+      return;
+    }
     if (k.dataset.act === "match") {
       const m = d.filter((_) => _.project_id === b.project_id),
         y = openDialog(

@@ -48,6 +48,15 @@ function assertPublicKey(key) {
   }
 }
 
+// Link previews (WhatsApp, Facebook) need an absolute og:image URL. Vercel provides the host.
+function absoluteOgImage(host) {
+  return {
+    name: "sinergy-og-image",
+    transformIndexHtml: (html) =>
+      host ? html.replace('content="./og-image.png"', `content="https://${host}/og-image.png"`) : html,
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const url = pick(env, ["VITE_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_URL"]);
@@ -64,7 +73,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: "./",
-    plugins: [serviceWorker()],
+    plugins: [serviceWorker(), absoluteOgImage(env.VERCEL_PROJECT_PRODUCTION_URL || env.VERCEL_URL)],
     define: {
       "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(url),
       "import.meta.env.VITE_SUPABASE_ANON_KEY": JSON.stringify(key),

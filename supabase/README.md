@@ -19,10 +19,11 @@ Database for the SINERGY PIBG portal (PRD v2, section 11). Everything here runs 
 | `functions/aduan-alert/` | Edge Function that sends the WhatsApp alerts |
 | `alerts_schedule.sql` | Runs the alerts every 2 minutes (fill in and run once; see [WHATSAPP_ALERTS.md](WHATSAPP_ALERTS.md)) |
 | `migrations/20261221001000_prd_v2_gaps.sql` | Identity views logged (ADU-09), monthly trend view (DSH-05), personal-data clean-up function (PRV-03) |
+| `migrations/20261221001100_prd_v2_should.sql` | Transfer slip with a donation notice (DON-03); two-step sign-in required for YDP, Bendahari and superadmin once they turn it on (ADM-06) |
 | `retention_schedule.sql` | Runs the personal-data clean-up daily (run once; no secrets) |
 | `seed.sql` | Real starting content: settings, 5 projects, 3 phases, 15 tasks. No demo money, orders or complaints |
 | `bootstrap_first_admin.sql` | Makes you the first superadmin |
-| `tests/` | 109 automated checks: 98 database rules plus 11 for the alert function (no Supabase account needed) |
+| `tests/` | 126 automated checks: 115 database rules plus 11 for the alert function (no Supabase account needed) |
 
 ## Step 1 – Create the project
 
@@ -48,9 +49,18 @@ Database for the SINERGY PIBG portal (PRD v2, section 11). Everything here runs 
 8. `20261221000800_web_v2.sql`
 9. `20261221000900_aduan_alerts.sql`
 10. `20261221001000_prd_v2_gaps.sql`
-11. `seed.sql`
+11. `20261221001100_prd_v2_should.sql`
+12. `seed.sql`
 
 Then, once, `retention_schedule.sql` (deletes aduan contacts, donor phones and order contacts after the PRD retention periods).
+
+**Two-step sign-in (ADM-06).** In the dashboard, Authentication → Multi-Factor should have TOTP enabled (it is by default). Once a YDP, Bendahari or superadmin turns it on in "Akaun saya", the database gives them those roles only after the 6-digit code. If someone loses their phone, the project owner removes their authenticator in the SQL Editor so they can sign in with the password and set it up again:
+
+```sql
+delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'their@email');
+```
+
+If the only superadmin is locked out, run that in the SQL Editor for the superadmin's own e-mail.
 
 Each should finish with "Success. No rows returned". If one fails, stop and send me the error.
 

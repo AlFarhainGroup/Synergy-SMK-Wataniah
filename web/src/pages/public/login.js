@@ -4,10 +4,15 @@ import { formData, toast } from "../../lib/ui.js";
 import { pageHeading } from "./shared.js";
 import { refreshSession } from "../../session.js";
 import { state } from "../../state.js";
+import { mfaPending } from "../../lib/mfa.js";
 
 async function viewLogin(a) {
   const linkError = state.authLinkError;
   state.authLinkError = ""; // show once
+  if (mfaPending()) {
+    location.replace("#dua-langkah");
+    return;
+  }
   if (state.profile) {
     location.replace("#admin");
     return;
@@ -35,7 +40,11 @@ async function viewLogin(a) {
         return;
       }
       (await refreshSession(),
-        state.profile ? (location.hash = "admin") : viewLogin(a));
+        mfaPending()
+          ? (location.hash = "dua-langkah")
+          : state.profile
+            ? (location.hash = "admin")
+            : viewLogin(a));
     }),
     (a.querySelector("#forgot").onclick = async () => {
       const email = a.querySelector("#l-email").value.trim();

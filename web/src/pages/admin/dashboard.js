@@ -4,6 +4,7 @@ import { sb, unwrap } from "../../lib/supabase.js";
 import { tag } from "../../lib/ui.js";
 import { APPROVER_ROLES, adminHeading, countOf, myUserId } from "./common.js";
 import { hasRole, state } from "../../state.js";
+import { MFA_ROLES, mfaOn } from "../../lib/mfa.js";
 
 async function adminDashboard(a, n, t) {
   const e = myUserId(),
@@ -124,6 +125,7 @@ async function adminDashboard(a, n, t) {
   const missing = noEvidence ? await noEvidence : null;
   t() &&
     (a.innerHTML = `${adminHeading(`Selamat datang, ${state.profile.full_name}`, "Perkara yang memerlukan tindakan anda.")}
+  ${hasRole(...MFA_ROLES) && state.mfa && !mfaOn() ? `<div class="note" style="margin-bottom:18px"><strong>Lindungi akaun anda</strong><p>Peranan anda boleh meluluskan transaksi atau mengurus pengguna. Aktifkan pengesahan dua langkah di <a href="#admin/akaun">Akaun saya</a> (PRD ADM-06).</p></div>` : ""}
   <div class="metrics-grid">${i.map((l, d) => `<a class="metric link ${o[d] > 0 ? "attn" : ""}" href="${l[2]}"><span>${esc(l[0])}</span><b>${o[d] ?? "—"}</b></a>`).join("") || "<p>Tiada tugasan khusus untuk peranan anda.</p>"}</div>
   ${
     missing && missing.length

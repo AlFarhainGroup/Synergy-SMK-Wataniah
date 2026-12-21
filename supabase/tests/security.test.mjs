@@ -21,7 +21,11 @@ create schema auth;
 create table auth.users (id uuid primary key default gen_random_uuid(), email text);
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create function auth.jwt() returns jsonb language sql stable as
+  $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid, status text);
 grant usage on schema auth to anon, authenticated;
+grant execute on function auth.jwt() to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
 create schema storage;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
@@ -55,11 +59,12 @@ for (const [k, roles] of Object.entries({
   users[k] = id;
 }
 
+let AAL = 'aal1'; // login level of the simulated session (aal2 = passed the authenticator code)
 async function as(who, sql, params = []) {
-  await db.exec(who === 'anon' || who === 'service' ? `set role ${who === 'anon' ? 'anon' : 'service_role'}; select set_config('request.jwt.claim.sub', '', false);`
-    : `set role authenticated; select set_config('request.jwt.claim.sub', '${users[who]}', false);`);
+  await db.exec(who === 'anon' || who === 'service' ? `set role ${who === 'anon' ? 'anon' : 'service_role'}; select set_config('request.jwt.claim.sub', '', false); select set_config('request.jwt.claims', '', false);`
+    : `set role authenticated; select set_config('request.jwt.claim.sub', '${users[who]}', false); select set_config('request.jwt.claims', '{"aal":"${AAL}"}', false);`);
   try { return (await db.query(sql, params)).rows; }
-  finally { await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false);`); }
+  finally { await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false); select set_config('request.jwt.claims', '', false);`); }
 }
 let pass = 0, fail = 0;
 async function ok(name, fn) {
@@ -386,6 +391,50 @@ await ok('retention purge removes old personal data only', async () => {
   eq((await db.query(`select count(*)::int c from complaint_contacts`)).rows[0].c, before - 1);
   eq((await db.query(`select private.purge_personal_data() r`)).rows[0].r.aduan_contacts, 0);
 });
+
+console.log('\n# PRD v2 Should (migration 1100)');
+// ADM-06
+await ok('approver without an authenticator keeps approver rights', async () =>
+  eq((await as('bend', `select my_mfa_status() r`))[0].r.satisfied, true));
+await db.query(`insert into auth.mfa_factors (user_id, status) values ($1, 'verified')`, [users.bend]);
+let t9 = (await as('pic', `insert into transactions (project_id, txn_type, source_category, amount, txn_date, status) values ($1,'kutipan','derma',50,'2026-12-20','menunggu') returning id`, [TANDAS]))[0];
+await rejects('with authenticator set up, a password-only session cannot approve', () => as('bend', `select review_transaction($1, true, null)`, [t9.id]), /YDP atau Bendahari/);
+await ok('status says the code is still needed', async () => {
+  const r = (await as('bend', `select my_mfa_status() r`))[0].r; eq(r.has_factor, true); eq(r.satisfied, false);
+});
+await ok('password-only session still counts as an admin (can open Akaun saya)', async () =>
+  eq((await as('bend', `select my_profile() r`))[0].r.roles.join(), 'bendahari'));
+await ok('after the authenticator code (aal2) the Bendahari can approve', async () => {
+  AAL = 'aal2';
+  try { await as('bend', `select review_transaction($1, true, null)`, [t9.id]); } finally { AAL = 'aal1'; }
+});
+await ok('unverified factors do not lock anyone out', async () => {
+  await db.query(`insert into auth.mfa_factors (user_id, status) values ($1, 'unverified')`, [users.ydp]);
+  eq((await as('ydp', `select my_mfa_status() r`))[0].r.satisfied, true);
+});
+// DON-03
+const slip = 'slip/' + crypto.randomUUID() + '.jpg';
+await ok('anyone can upload a slip under slip/<uuid>', () => as('anon', `insert into storage.objects (bucket_id, name) values ('bukti', $1)`, [slip]));
+await rejects('other names in the private bucket are refused', () => as('anon', `insert into storage.objects (bucket_id, name) values ('bukti', 'dokumen/x.pdf')`), /row-level security/);
+await rejects('unsupported slip type refused', () => as('anon', `insert into storage.objects (bucket_id, name) values ('bukti', $1)`, ['slip/' + crypto.randomUUID() + '.exe']), /row-level security/);
+await ok('notice with slip accepted', async () => {
+  const r = (await as('anon', `select submit_donation_notice(p_project_slug=>'tandas', p_amount=>80, p_paid_date=>'2026-12-19', p_slip_path=>$1) r`, [slip]))[0].r;
+  eq((await db.query(`select slip_path from donation_notices where notice_no=$1`, [r.notice_no])).rows[0].slip_path, slip);
+});
+await rejects('the same slip cannot be reused', () => as('anon', `select submit_donation_notice(p_project_slug=>'tandas', p_amount=>80, p_paid_date=>'2026-12-19', p_slip_path=>$1)`, [slip]), /telah digunakan/);
+await rejects('a slip that was never uploaded is refused', () => as('anon', `select submit_donation_notice(p_project_slug=>'tandas', p_amount=>80, p_paid_date=>'2026-12-19', p_slip_path=>$1)`, ['slip/' + crypto.randomUUID() + '.png']), /tidak dijumpai/);
+await ok('anon cannot read slips', async () => eq((await as('anon', `select * from storage.objects where name=$1`, [slip])).length, 0));
+await ok('Setiausaha and PIC cannot read slips', async () => {
+  eq((await as('set', `select * from storage.objects where name=$1`, [slip])).length, 0);
+  eq((await as('pic', `select * from storage.objects where name=$1`, [slip])).length, 0);
+});
+await ok('YDP can read slips', async () => eq((await as('ydp', `select * from storage.objects where name=$1`, [slip])).length, 1));
+await ok('PIC can still read ordinary evidence files', async () => {
+  await db.query(`insert into storage.objects (bucket_id, name) values ('bukti', 'bukti/resit-1.pdf')`);
+  eq((await as('pic', `select * from storage.objects where name='bukti/resit-1.pdf'`)).length, 1);
+});
+await ok('old 8-argument calls still work', async () =>
+  /^SBG-/.test((await as('anon', `select submit_donation_notice('tandas', 10, '2026-12-19', 'REF1', null, null, false, null) r`))[0].r.notice_no));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

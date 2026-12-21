@@ -3,6 +3,7 @@ const state = {
   profile: null,
   settings: {},
   recovery: !1,
+  mfa: null, // { current, next } assurance level, PRD ADM-06
   ready: !1,
 };
 

@@ -31,6 +31,8 @@ import { viewRingkasan } from "./pages/public/ringkasan.js";
 import { viewRoadmap } from "./pages/public/roadmap.js";
 import { viewSemak } from "./pages/public/semak.js";
 import { viewSumbang } from "./pages/public/sumbang.js";
+import { viewDuaLangkah } from "./pages/public/dualangkah.js";
+import { mfaPending } from "./lib/mfa.js";
 import {
   ADMIN_MENU,
   loadProfile,
@@ -53,6 +55,7 @@ const PUBLIC_ROUTES = {
   pengesahan: viewPengesahan,
   "log-masuk": viewLogin,
   "kata-laluan": viewSetPassword,
+  "dua-langkah": viewDuaLangkah,
   pengumuman: viewPengumuman,
   tender: viewTender,
   "statistik-aduan": viewStatistik,
@@ -99,6 +102,10 @@ async function route() {
   if (t[0] === "admin") {
     if (!state.session) {
       location.replace("#log-masuk");
+      return;
+    }
+    if (mfaPending()) {
+      location.replace("#dua-langkah");
       return;
     }
     if (!state.profile) {
