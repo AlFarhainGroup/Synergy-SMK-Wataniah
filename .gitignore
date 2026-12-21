@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Local secrets: never commit real keys
+.env
+.env.*
+!.env.example
+*.local
+
+# A filled-in copy of the alert schedule holds a secret
+supabase/alerts_schedule.local.sql
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
+
+# Office lock files and OS clutter
+~$*
+.DS_Store
+Thumbs.db
+desktop.ini

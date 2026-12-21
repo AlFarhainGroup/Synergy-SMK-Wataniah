@@ -1,0 +1,16 @@
+{
+  "name": "sinergy-pibg-db-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node security.test.mjs && node alerts.test.mjs",
+    "test:db": "node security.test.mjs",
+    "test:alerts": "node alerts.test.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
