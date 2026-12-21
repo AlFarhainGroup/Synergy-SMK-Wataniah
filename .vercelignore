@@ -1,0 +1,8 @@
+# Only web/ is built on Vercel; keep the rest out of uploads
+/PRD*.docx
+/assets
+/index.html
+/favicon.svg
+/supabase
+node_modules
+.env*
