@@ -13,6 +13,36 @@ const shareLink = (a) => {
   return "https://wa.me/?text=" + encodeURIComponent(`${a.title}\n${url}`);
 };
 
+// ANN-06: an .ics file that opens in Google Calendar, iPhone and Outlook. Times are in UTC.
+const icsTime = (iso) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+const icsText = (t) => String(t || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1");
+const icsFold = (line) => line.match(/.{1,73}/g).join("\r\n ");
+export function icsFor(a) {
+  const end = a.event_end || new Date(new Date(a.event_start).getTime() + 2 * 3600e3).toISOString();
+  const url = location.origin + location.pathname + "#pengumuman/" + a.id;
+  return [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SINERGY PIBG SMKA Wataniah//MS", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:${a.id}@sinergy-pibg`, `DTSTAMP:${icsTime(new Date().toISOString())}`,
+    `DTSTART:${icsTime(a.event_start)}`, `DTEND:${icsTime(end)}`,
+    `SUMMARY:${icsText(a.title)}`,
+    a.venue ? `LOCATION:${icsText(a.venue)}` : "",
+    `DESCRIPTION:${icsText((a.summary ? a.summary + "\n" : "") + url)}`, `URL:${url}`,
+    "END:VEVENT", "END:VCALENDAR",
+  ].filter(Boolean).map(icsFold).join("\r\n") + "\r\n";
+}
+
+function downloadIcs(a) {
+  const blob = new Blob([icsFor(a)], { type: "text/calendar;charset=utf-8" });
+  const link = Object.assign(document.createElement("a"), {
+    href: URL.createObjectURL(blob),
+    download: (a.title.replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 50) || "program") + ".ics",
+  });
+  document.body.append(link);
+  link.click();
+  setTimeout(() => (URL.revokeObjectURL(link.href), link.remove()), 1000);
+}
+
 const whenHtml = (a) =>
   a.event_start
     ? `<p class="ann-when">📅 ${fmtDateTime(a.event_start)}${a.event_end ? " – " + fmtDateTime(a.event_end) : ""}${a.venue ? " · " + esc(a.venue) : ""}</p>`
@@ -70,9 +100,12 @@ export async function viewPengumuman(main, params, alive) {
         <div class="actions" style="margin-top:18px">
           ${pdf ? `<a class="secondary button" href="${esc(pdf)}" target="_blank" rel="noopener">Muat turun lampiran (PDF)</a>` : ""}
           <a class="primary button" href="${esc(shareLink(a))}" target="_blank" rel="noopener">Kongsi di WhatsApp</a>
+          ${a.event_start ? '<button type="button" class="secondary" id="ann-ics">📅 Tambah ke kalendar</button>' : ""}
           <button class="text-button" data-go="pengumuman">← Semua pengumuman</button>
         </div>
       </article>`;
+    const ics = main.querySelector("#ann-ics");
+    if (ics) ics.onclick = () => downloadIcs(a);
     return;
   }
 

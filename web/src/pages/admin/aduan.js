@@ -124,13 +124,7 @@ async function openComplaint(a) {
           .order("created_at"),
       ),
       hasRole("aduan_identiti")
-        ? unwrap(
-            sb
-              .from("complaint_contacts")
-              .select("*")
-              .eq("complaint_id", a.id)
-              .maybeSingle(),
-          )
+        ? unwrap(sb.rpc("view_complaint_contact", { p_complaint_id: a.id })) // logged in the audit log (ADU-09)
         : Promise.resolve(null),
       adminNames(),
       unwrap(
@@ -148,7 +142,7 @@ async function openComplaint(a) {
   <p class="muted">Diterima ${fmtDateTime(a.created_at)}${a.incident_date ? " · Kejadian " + fmtDate(a.incident_date) : ""}${a.location ? " · " + esc(a.location) : ""}</p>
   <div class="complaint-text">${esc(a.description)}</div>
   <p class="fine">Pengadu: ${esc(LABELS.reporter_group[a.reporter_group] || "Tidak dinyatakan")}${a.outcome ? " · Hasil: " + esc(LABELS.outcome[a.outcome]) : ""}</p>
-  ${hasRole("aduan_identiti") ? `<div class="detail-stat"><span>Identiti pengadu</span>${t ? `<p><b>${esc(t.name || "—")}</b> · ${esc(t.phone || "")} · ${esc(t.email || "")}<br>${esc(t.relationship || "")}</p>` : "<p>Tanpa nama</p>"}</div>` : '<p class="fine">Identiti pengadu (jika ada) hanya dipaparkan kepada pegawai yang diberi kuasa khas.</p>'}
+  ${hasRole("aduan_identiti") ? `<div class="detail-stat"><span>Identiti pengadu · paparan ini direkod dalam log audit</span>${t ? `<p><b>${esc(t.name || "—")}</b> · ${esc(t.phone || "")} · ${esc(t.email || "")}<br>${esc(t.relationship || "")}</p>` : "<p>Tanpa nama</p>"}</div>` : '<p class="fine">Identiti pengadu (jika ada) hanya dipaparkan kepada pegawai yang diberi kuasa khas.</p>'}
   ${
     i
       ? `<form id="cmp-form"><label for="cmp-pri">Keutamaan</label><select id="cmp-pri" name="priority"><option value="">Belum disaring</option>${optionsHtml(LABELS.priority, a.priority)}</select>

@@ -2,6 +2,7 @@ import { esc, todayMYT } from "../../lib/format.js";
 import { publicUrl, sb, unwrap } from "../../lib/supabase.js";
 import { closeDialog, formData, openDialog, toast } from "../../lib/ui.js";
 import { pageHeading } from "./shared.js";
+import { privacyHtml } from "./privacy.js";
 import { state } from "../../state.js";
 
 async function viewSumbang(a, n, t) {
@@ -33,6 +34,7 @@ async function viewSumbang(a, n, t) {
     <label for="n-phone">No. telefon (pilihan)</label><input id="n-phone" name="phone" maxlength="30" inputmode="tel" autocomplete="tel">
     <label class="check"><input type="checkbox" name="sponsor"> Ini tajaan syarikat / organisasi</label>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    ${privacyHtml("sumbang")}
     <button class="primary full" type="submit">Hantar makluman</button>
   </form></article></div>`),
     (a.querySelector("#notice-form").onsubmit = async (d) => {

@@ -153,8 +153,18 @@ await ok('screener sets Red -> due in 2h, status screened', async () => {
   const r = (await db.query(`select status, extract(epoch from due_at - now())/3600 h, screened_by from complaints`)).rows[0];
   eq(r.status, 'disaring'); if (Math.abs(r.h - 2) > 0.05) throw new Error('due ' + r.h); eq(r.screened_by, users.saring);
 });
-await ok('screener without identity role sees no contact', async () => eq((await as('saring', `select * from complaint_contacts`)).length, 0));
-await ok('identity role sees contact', async () => eq((await as('iden', `select name from complaint_contacts`))[0].name, 'Puan B'));
+await rejects('screener without identity role cannot read contacts', () => as('saring', `select * from complaint_contacts`), /permission denied/);
+await ok('identity role sees contact through the logged function', async () => {
+  const id = (await db.query(`select id from complaints where ref_code=$1`, [cmp.ref])).rows[0].id;
+  eq((await as('iden', `select view_complaint_contact($1) r`, [id]))[0].r.name, 'Puan B');
+  const log = (await db.query(`select actor from audit_log where table_name='complaint_contacts' and action='VIEW' and record_id=$1`, [id])).rows;
+  eq(log.length, 1); eq(log[0].actor, users.iden);
+});
+await rejects('identity table cannot be read directly, even by the identity role', () => as('iden', `select * from complaint_contacts`), /permission denied/);
+await rejects('screener without identity role cannot call the identity function', async () => {
+  const id = (await db.query(`select id from complaints where ref_code=$1`, [cmp.ref])).rows[0].id;
+  await as('saring', `select view_complaint_contact($1)`, [id]);
+}, /terhad/);
 await ok('Pengetua can read complaints, not update', async () => {
   eq((await as('peng', `select * from complaints`)).length, 1);
   eq((await as('peng', `update complaints set status='selesai' returning id`)).length, 0);
@@ -355,6 +365,26 @@ await ok('closed before sending -> skipped, not sent', async () => {
 await ok('audit log records opt-in without the phone number', async () => {
   const r = (await db.query(`select new_data from audit_log where table_name='admin_alert_prefs'`)).rows;
   if (!r.length || JSON.stringify(r).match(/60\d{8}/)) throw new Error(JSON.stringify(r));
+});
+
+console.log('\n# PRD v2 gaps (migration 1000)');
+await ok('monthly summary matches approved totals (DSH-05 reconciles with DSH-01)', async () => {
+  const m = await as('anon', `select sum(kutipan)::numeric k, sum(perbelanjaan)::numeric p from public_monthly_summary`);
+  const s = await as('anon', `select sum(kutipan)::numeric k, sum(perbelanjaan)::numeric p from public_project_summary`);
+  eq(Number(m[0].k), Number(s[0].k)); eq(Number(m[0].p), Number(s[0].p));
+  if (!(Number(m[0].k) > 0)) throw new Error('no data');
+});
+await rejects('anon cannot run the retention purge', () => as('anon', `select private.purge_personal_data()`), /permission denied/);
+await ok('retention purge removes old personal data only', async () => {
+  await db.query(`update complaints set status='ditutup', outcome='diselesaikan'`);
+  await db.exec(`set session_replication_role = replica`);
+  await db.query(`update complaints set updated_at = now() - interval '13 months' where ref_code=$1`, [cmp.ref]);
+  await db.exec(`set session_replication_role = origin`);
+  const before = (await db.query(`select count(*)::int c from complaint_contacts`)).rows[0].c;
+  const r = (await db.query(`select private.purge_personal_data() r`)).rows[0].r;
+  eq(r.aduan_contacts, 1);
+  eq((await db.query(`select count(*)::int c from complaint_contacts`)).rows[0].c, before - 1);
+  eq((await db.query(`select private.purge_personal_data() r`)).rows[0].r.aduan_contacts, 0);
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

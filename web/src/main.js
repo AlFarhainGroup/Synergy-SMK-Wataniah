@@ -1,4 +1,5 @@
 import "./styles.css";
+import { clearCachedData, initPwa } from "./pwa/register.js";
 import { viewPengumuman } from "./pages/public/pengumuman.js";
 import { viewTender } from "./pages/public/tender.js";
 import { viewStatistik } from "./pages/public/statistik.js";
@@ -83,6 +84,7 @@ async function route() {
     n === "log-keluar")
   ) {
     (await sb.auth.signOut(),
+      clearCachedData(),
       (state.profile = null),
       (state.session = null),
       renderChrome(),
@@ -191,4 +193,5 @@ async function init() {
     await route());
 }
 
+initPwa();
 init();

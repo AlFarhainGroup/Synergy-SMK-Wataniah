@@ -33,10 +33,30 @@ npm run build      # production files in web/dist
 
 1. Put the project in a Git repository (GitHub) and import it in Vercel.
 2. **Root Directory:** `web`. Vercel detects Vite, and `vercel.json` sets the build and security headers.
-3. **Environment Variables:** add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+3. **Environment Variables:** add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. The names made by the Supabase integration
+   (`NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_ANON_KEY` …) also work. The build stops if it is given the secret / service_role key.
+   After adding or changing them, **redeploy**: the values are fixed into the site at build time.
 4. After the first deploy, set the Vercel URL as **Site URL** and add it to **Redirect URLs** in Supabase Authentication (needed for password-reset links).
 5. Once the domain is final, change `og:image` in `index.html` to the full address, for example `https://pibg.example.my/og-image.png`.
    WhatsApp needs an absolute URL to show the preview image.
+
+## Installable app (PWA)
+
+The portal is a Progressive Web App (PRD NFR-04):
+
+- **Install:** Android / Chrome / Edge show a **Pasang aplikasi** button in the top bar. On iPhone it shows the "Add to Home Screen" steps.
+  Shortcuts on the app icon: Ringkasan dana, Sumbang, Aduan, Semak status.
+- **Offline:** the app shell is saved on the phone. Public pages that were opened before (figures, projects,
+  announcements, records) can be read without internet, with a yellow banner saying the data may be out of date.
+  Forms can't be sent offline and say so clearly.
+- **Updates:** when a new version is deployed, a bar offers **Muat semula** so nobody is stuck on an old version.
+- **Privacy:** only public data requested **without** a login is cached. Anything an admin loads while signed in
+  (aduan, transactions, identities), private files and signed links are never stored by the service worker, and
+  the data cache is cleared on sign-out. `npm test` checks these rules against the built `dist/sw.js`.
+
+How it's built: `src/pwa/sw-template.js` is the service worker; `vite.config.js` turns it into `dist/sw.js`, listing
+the hashed build files to precache. `src/pwa/register.js` handles install, updates and the offline banner.
+The service worker runs only in production builds (`npm run build` + `npm run preview`), not in `npm run dev`.
 
 ## Structure
 
@@ -50,6 +70,7 @@ src/lib/supabase.js   real Supabase client, or demo client when no keys
 src/lib/              formatting, labels (Malay), dialogs/toasts, CSV and uploads
 src/pages/public/     parent-facing pages
 src/pages/admin/      admin pages
+src/pwa/              service worker template and its registration (install, update, offline)
 src/demo/             sample data and in-browser stand-in for the database (demo mode only)
 src/styles.css        all styles
 ```
@@ -65,10 +86,17 @@ src/styles.css        all styles
 | Projects | Project type, specifications, manpower, start date and duration; materials list with estimated costs; shown on the public project page | PRJ-02 |
 | Tenders | Public notices and results; admin editor; result published by YDP only; conflict-of-interest declarations | TEN-01–04 |
 | Mobile | Installable to the home screen (manifest + icons); WhatsApp / Facebook link previews | NFR-04, 05 |
+| PWA | Service worker: works offline, install button, update prompt, offline banner | NFR-04 |
+| Fund analytics | 12-month trend of collections vs. spending, filter by project; table view for every chart | DSH-04, 05, NFR-06 |
+| Privacy | Notice on the aduan, donation and shop forms; identity views written to the audit log | PRV-01, ADU-09, PRV-04 |
+| Events | "Tambah ke kalendar" (.ics) on announcements with a date | ANN-06 |
+| Admin | MAT financial report (CSV and printable/PDF); dashboard shows MAT tasks due this week and approved spending without a receipt | FIN-06, ADM-05, DOC-03 |
 | Fixes | Only YDP / Bendahari can mark phase progress as verified (matches the database rule) | PRJ-03 |
 
 ## Still to do
 
-- Urgent-aduan alerts by e-mail or Telegram (ADU-07): needs a Supabase Edge Function and an account to send from.
+- Receipt upload with a donation notice (DON-03) and anti-spam (Turnstile) on public forms: need a Cloudflare account.
+- Bank statement CSV import with suggested matches (DON-05).
+- Two-factor login for approvers (ADM-06).
 - Per-announcement link previews: WhatsApp reads only the site-wide tags, because pages are drawn by JavaScript.
 - The old compiled build in the project root (`index.html`, `assets/`) is the previous preview. It can be removed once `web/` is deployed.

@@ -1,16 +1,26 @@
 {
+  "id": "./",
   "name": "SINERGY PIBG · SMKA Wataniah",
   "short_name": "SINERGY PIBG",
   "description": "Portal ketelusan dana dan projek PIBG SMKA Wataniah, Machang.",
   "lang": "ms",
+  "dir": "ltr",
   "start_url": "./#ringkasan",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#f3f6f4",
   "theme_color": "#073c2c",
+  "categories": ["education", "finance"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Ringkasan dana", "url": "./#ringkasan", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Sumbang", "url": "./#sumbang", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Hantar aduan sulit", "short_name": "Aduan", "url": "./#aduan", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Semak status aduan / pesanan", "short_name": "Semak status", "url": "./#semak", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

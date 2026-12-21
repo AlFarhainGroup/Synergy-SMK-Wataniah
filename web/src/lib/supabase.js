@@ -17,10 +17,24 @@ export const sb = DEMO
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
     });
 
+const OFFLINE = "Tiada sambungan internet. Cuba lagi apabila anda kembali dalam talian.";
+const offline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+// A request that never reached the server: show the offline banner and a plain message.
+function networkError(message) {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("sinergy:offline"));
+  return new Error(offline() || /fetch|network|load failed/i.test(message) ? OFFLINE : message);
+}
+
 /** Await a Supabase query and return its data, or throw its error. */
 export async function unwrap(query) {
-  const { data, error } = await query;
-  if (error) throw new Error(error.message);
+  let res;
+  try {
+    res = await query;
+  } catch (e) {
+    throw networkError(e.message);
+  }
+  const { data, error } = res;
+  if (error) throw /failed to fetch|networkerror|network request failed|load failed/i.test(error.message) ? networkError(error.message) : new Error(error.message);
   return data;
 }
 

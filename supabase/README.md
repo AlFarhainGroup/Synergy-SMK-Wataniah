@@ -18,9 +18,11 @@ Database for the SINERGY PIBG portal (PRD v2, section 11). Everything here runs 
 | `migrations/20261221000900_aduan_alerts.sql` | WhatsApp alerts for urgent, Red and overdue aduan: opt-in numbers and alert log |
 | `functions/aduan-alert/` | Edge Function that sends the WhatsApp alerts |
 | `alerts_schedule.sql` | Runs the alerts every 2 minutes (fill in and run once; see [WHATSAPP_ALERTS.md](WHATSAPP_ALERTS.md)) |
+| `migrations/20261221001000_prd_v2_gaps.sql` | Identity views logged (ADU-09), monthly trend view (DSH-05), personal-data clean-up function (PRV-03) |
+| `retention_schedule.sql` | Runs the personal-data clean-up daily (run once; no secrets) |
 | `seed.sql` | Real starting content: settings, 5 projects, 3 phases, 15 tasks. No demo money, orders or complaints |
 | `bootstrap_first_admin.sql` | Makes you the first superadmin |
-| `tests/` | 104 automated checks: 93 database rules plus 11 for the alert function (no Supabase account needed) |
+| `tests/` | 109 automated checks: 98 database rules plus 11 for the alert function (no Supabase account needed) |
 
 ## Step 1 – Create the project
 
@@ -45,7 +47,10 @@ Database for the SINERGY PIBG portal (PRD v2, section 11). Everything here runs 
 7. `20261221000700_prd_v2_additions.sql`
 8. `20261221000800_web_v2.sql`
 9. `20261221000900_aduan_alerts.sql`
-10. `seed.sql`
+10. `20261221001000_prd_v2_gaps.sql`
+11. `seed.sql`
+
+Then, once, `retention_schedule.sql` (deletes aduan contacts, donor phones and order contacts after the PRD retention periods).
 
 Each should finish with "Success. No rows returned". If one fails, stop and send me the error.
 
@@ -108,7 +113,7 @@ No Supabase account is needed. Requires Node.js 22.18 or newer.
 ```bash
 cd supabase/tests
 npm install
-npm test        # expect: 93 passed, 0 failed  then  11 passed, 0 failed
+npm test        # expect: 98 passed, 0 failed  then  11 passed, 0 failed
 ```
 
 ## Connecting the app

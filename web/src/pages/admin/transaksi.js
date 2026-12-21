@@ -21,6 +21,7 @@ import {
   tabsHtml,
 } from "./common.js";
 import { hasRole } from "../../state.js";
+import { openMatReport } from "./laporan.js";
 
 async function adminTransactions(a, n, t) {
   const e = n[0] || "menunggu";
@@ -43,7 +44,7 @@ async function adminTransactions(a, n, t) {
     r = Object.fromEntries(d.map((_) => [_.id, _.phase_no])),
     k = hasRole("ydp", "bendahari", "pic"),
     b = hasRole(...APPROVER_ROLES);
-  a.innerHTML = `${adminHeading("Transaksi & kelulusan", "Rekod kutipan, komitmen dan perbelanjaan. Setiap rekod perlu diluluskan oleh pegawai kedua.", k ? '<button class="primary" id="new-tx">Rekod transaksi baharu</button>' : "")}
+  a.innerHTML = `${adminHeading("Transaksi & kelulusan", "Rekod kutipan, komitmen dan perbelanjaan. Setiap rekod perlu diluluskan oleh pegawai kedua.", (hasRole("ydp", "bendahari", "setiausaha") ? '<button class="secondary" id="mat-report">Laporan kewangan MAT</button> ' : "") + (k ? '<button class="primary" id="new-tx">Rekod transaksi baharu</button>' : ""))}
   ${tabsHtml(
     [
       ["menunggu", "Menunggu kelulusan"],
@@ -104,6 +105,8 @@ async function adminTransactions(a, n, t) {
   </tbody></table></div>`;
   const m = Object.fromEntries(o.map((_) => [_.id, _])),
     y = a.querySelector("#new-tx");
+  const mr = a.querySelector("#mat-report");
+  mr && (mr.onclick = openMatReport);
   (y && (y.onclick = () => openTxnForm(l, d)),
     (a.querySelector("tbody").onclick = async (_) => {
       const w = _.target.closest("[data-act]");

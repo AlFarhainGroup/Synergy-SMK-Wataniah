@@ -3,12 +3,14 @@ import { sb, unwrap } from "../../lib/supabase.js";
 import { pageHeading, projectCard, sourceBarsHtml } from "./shared.js";
 import { state } from "../../state.js";
 import { announcementsPreviewHtml, loadAnnouncements, upcomingEventsHtml } from "./pengumuman.js";
+import { bindTrend, sourceTableHtml, trendSectionHtml } from "./trend.js";
 
 async function viewRingkasan(a, n, t) {
-  const [e, i, ann] = await Promise.all([
+  const [e, i, ann, mon] = await Promise.all([
     unwrap(sb.from("public_project_summary").select("*").order("sort")),
     unwrap(sb.from("public_source_summary").select("*")),
     loadAnnouncements().catch(() => []),
+    unwrap(sb.from("public_monthly_summary").select("*")).catch(() => []),
   ]);
   if (!t()) return;
   const o = e.filter((y) => !y.is_fund),
@@ -44,9 +46,11 @@ async function viewRingkasan(a, n, t) {
   <div class="section-heading"><div><h2>Project Bank</h2><p>Bajet setiap projek, kutipan dan baki yang telah diluluskan.</p></div><button class="text-button" data-go="projek">Lihat semua projek</button></div>
   <div class="projects-grid four-projects">${o.map(projectCard).join("")}</div>
   <div class="section-heading"><div><h2>Sumber dana</h2><p>Sumbangan, tajaan, jualan dan yuran direkod berasingan.</p></div><button class="text-button" data-go="ketelusan">Lihat rekod penuh</button></div>
-  <div class="white-card">${sourceBarsHtml(i)}</div>
+  <div class="white-card">${sourceBarsHtml(i)}${sourceTableHtml(i, e)}</div>
+  ${trendSectionHtml(e)}
   ${d ? "" : '<div class="note"><strong>Semakan bajet diperlukan</strong><p>Sebahagian bajet masih anggaran dan belum diluluskan AJK. Angka akan dikemas kini selepas keputusan mesyuarat.</p></div>'}
   <div class="note"><strong>Ibu bapa memantau, pentadbir mengurus.</strong><p>Jumlah kutipan, penggunaan dana, baki dan bukti hanya diterbitkan selepas disahkan. Tiada akses terus kepada akaun bank.</p></div>`;
+  bindTrend(a, mon);
 }
 
 export { viewRingkasan };

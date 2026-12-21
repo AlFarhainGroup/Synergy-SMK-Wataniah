@@ -2074,3 +2074,71 @@ tfoot th {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ---- Fund trend chart (DSH-05) and table views (NFR-06) ---- */
+:root { --series-in: #16734f; --series-out: #c27c0e; }
+.trend-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+.trend-legend b { color: var(--ink); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.sw.in { background: var(--series-in); }
+.sw.out { background: var(--series-out); }
+.trend { display: grid; grid-template-columns: auto 1fr; gap: 8px; height: 210px; }
+.trend-axis { position: relative; min-width: 64px; font-size: 11px; color: var(--muted); text-align: right; }
+.trend-axis span { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
+.trend-axis span:nth-child(1) { top: 0; }
+.trend-axis span:nth-child(2) { top: 50%; }
+.trend-axis span:nth-child(3) { top: 100%; }
+.trend-plot { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; border-bottom: 1px solid var(--line);
+  background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 50%; position: relative; }
+.trend-month { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; outline: none; cursor: default; }
+.trend-bars { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+.trend-bars i { width: min(12px, 40%); border-radius: 4px 4px 0 0; }
+.trend-bars i.in { background: var(--series-in); }
+.trend-bars i.out { background: var(--series-out); }
+.trend-month small { position: absolute; bottom: -20px; left: 0; right: 0; text-align: center; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.trend { padding-bottom: 20px; }
+.trend-month:hover, .trend-month:focus-visible { background: rgba(7, 60, 44, 0.05); border-radius: 6px; }
+.trend-month:focus-visible { box-shadow: 0 0 0 2px var(--mid); }
+.trend-tip { display: none; position: absolute; bottom: calc(100% - 40px); left: 50%; transform: translateX(-50%); z-index: 3;
+  background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px;
+  white-space: nowrap; box-shadow: 0 6px 18px rgba(20, 45, 37, 0.12); flex-direction: column; gap: 3px; pointer-events: none; }
+.trend-month:hover .trend-tip, .trend-month:focus .trend-tip { display: flex; }
+.trend-month:first-child .trend-tip, .trend-month:nth-child(2) .trend-tip { left: 0; transform: none; }
+.trend-month:last-child .trend-tip, .trend-month:nth-last-child(2) .trend-tip { left: auto; right: 0; transform: none; }
+.trend-filter select { min-width: 180px; }
+.table-view { margin-top: 14px; }
+.table-view summary { cursor: pointer; color: var(--mid); font-weight: 700; font-size: 14px; }
+.table-view table { margin-top: 10px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) {
+  .trend-month small { visibility: hidden; font-size: 10px; }
+  .trend-month:nth-child(3n) small { visibility: visible; } /* every third month on phones */
+  .trend-axis { min-width: 54px; font-size: 10px; }
+  .trend-bars i { width: 40%; }
+}
+@media print {
+  .trend-tip, .trend-filter { display: none !important; }
+  .table-view[open] summary, .table-view summary { display: none; }
+  .table-view > div { display: block !important; }
+}
+
+/* ---- Privacy notice (PRV-01) ---- */
+.privacy { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #f8faf9; font-size: 13.5px; color: var(--muted); }
+.privacy summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+.privacy dl { margin: 10px 0 0; display: grid; gap: 2px; }
+.privacy dt { font-weight: 700; color: var(--ink); margin-top: 6px; }
+.privacy dd { margin: 0; }
+.privacy p { margin: 8px 0 0; }
+
+/* ---- PWA: install button, offline banner, update prompt ---- */
+.install-btn { margin-left: auto; margin-right: 10px; border: 1px solid var(--line); background: #fff; color: var(--green);
+  font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.install-btn:hover { background: #eef5f1; }
+.net-banner { background: #fff4d6; color: #5a4300; border-bottom: 1px solid #f0d98a; padding: 10px 18px; font-size: 14px; }
+.update-bar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; display: flex; gap: 14px; align-items: center;
+  background: var(--green); color: #fff; padding: 10px 12px 10px 18px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  font-size: 14px; max-width: calc(100vw - 24px); }
+.update-bar .primary { background: var(--yellow); color: var(--green); padding: 8px 14px; }
+.install-steps { padding-left: 20px; line-height: 1.7; }
+@media (display-mode: standalone) { .install-btn { display: none; } }
+@media print { .install-btn, .net-banner, .update-bar { display: none !important; } }

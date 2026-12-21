@@ -1,4 +1,34 @@
 import { defineConfig, loadEnv } from "vite";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+
+// Builds dist/sw.js from src/pwa/sw-template.js with the list of files to precache.
+// The version changes whenever any built file changes, so phones pick up new releases.
+function serviceWorker() {
+  return {
+    name: "sinergy-service-worker",
+    apply: "build",
+    generateBundle(_options, bundle) {
+      const publicDir = path.resolve("public");
+      const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory() ? walk(path.join(dir, e.name)) : [path.relative(publicDir, path.join(dir, e.name)).replace(/\\/g, "/")]);
+      const files = [
+        "index.html",
+        ...Object.keys(bundle).filter((f) => !f.endsWith(".map") && f !== "index.html"),
+        ...walk(publicDir).filter((f) => f !== "og-image.png"), // only used by link previews
+      ];
+      const precache = [...new Set(files)].sort().map((f) => "./" + f);
+      const template = fs.readFileSync(path.resolve("src/pwa/sw-template.js"), "utf8");
+      const version = createHash("sha256").update(template + precache.join()).digest("hex").slice(0, 12);
+      this.emitFile({
+        type: "asset",
+        fileName: "sw.js",
+        source: template.replace("__VERSION__", version).replace("__PRECACHE__", JSON.stringify(precache, null, 2)),
+      });
+    },
+  };
+}
 
 // Supabase settings can come from our own names (VITE_SUPABASE_*) or from the names
 // the Supabase <-> Vercel integration creates (NEXT_PUBLIC_SUPABASE_*, SUPABASE_*).
@@ -34,6 +64,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: "./",
+    plugins: [serviceWorker()],
     define: {
       "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(url),
       "import.meta.env.VITE_SUPABASE_ANON_KEY": JSON.stringify(key),
