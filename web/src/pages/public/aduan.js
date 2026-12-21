@@ -3,7 +3,6 @@ import { LABELS } from "../../lib/labels.js";
 import { sb, unwrap } from "../../lib/supabase.js";
 import { formData, openDialog, optionsHtml, toast } from "../../lib/ui.js";
 import { pageHeading } from "./shared.js";
-import { privacyHtml } from "./privacy.js";
 import { loadComplaintStats, statsSummaryHtml } from "./statistik.js";
 import { state } from "../../state.js";
 
@@ -34,7 +33,6 @@ async function viewAduan(a) {
       <p class="fine">Hanya pegawai yang diberi kuasa khas boleh melihat maklumat hubungan anda.</p>
     </div>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    ${privacyHtml("aduan")}
     <button class="primary full" type="submit" style="margin-top:18px">Hantar aduan sulit</button>
   </form></article>
   <article class="white-card"><h2>Bagaimana aduan diurus</h2><ul class="impact-list">

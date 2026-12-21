@@ -2,7 +2,6 @@ import { esc, rm2 } from "../../lib/format.js";
 import { publicUrl, sb, unwrap } from "../../lib/supabase.js";
 import { formData, openDialog, toast } from "../../lib/ui.js";
 import { pageHeading } from "./shared.js";
-import { privacyHtml } from "./privacy.js";
 import { state } from "../../state.js";
 
 async function viewKedai(a, n, t) {
@@ -68,7 +67,6 @@ function openOrderForm(a, n) {
   <label for="o-student">Nama & kelas anak (jika diserahkan kepada anak)</label><input id="o-student" name="student" maxlength="160">
   <label for="o-notes">Catatan (pilihan)</label><input id="o-notes" name="notes" maxlength="500">
   <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    ${privacyHtml("kedai")}
   <button class="primary full" type="submit" style="margin-top:18px">Hantar pesanan</button></form>`,
   );
   t.querySelector("#order-form").onsubmit = async (e) => {

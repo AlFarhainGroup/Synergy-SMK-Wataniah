@@ -90,7 +90,7 @@ tests/                service-worker rules and unit tests (bank matching, share 
 | Mobile | Installable to the home screen (manifest + icons); WhatsApp / Facebook link previews | NFR-04, 05 |
 | PWA | Service worker: works offline, install button, update prompt, offline banner | NFR-04 |
 | Fund analytics | 12-month trend of collections vs. spending, filter by project; table view for every chart | DSH-04, 05, NFR-06 |
-| Privacy | Notice on the aduan, donation and shop forms; identity views written to the audit log | PRV-01, ADU-09, PRV-04 |
+| Privacy | Aduan identity views written to the audit log; personal data deleted after the retention periods | ADU-09, PRV-03, PRV-04 |
 | Events | "Tambah ke kalendar" (.ics) on announcements with a date | ANN-06 |
 | Donations | Optional transfer slip (JPG, PNG or PDF, max 5 MB) with a donation notice, visible only to the Bendahari and YDP through a 5-minute link | DON-03 |
 | Donations | "Import penyata bank (CSV)": reads the statement in the browser and suggests matches (same amount, date within ±3 days, reference first); each one is confirmed with two clicks | DON-05 |

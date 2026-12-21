@@ -2123,12 +2123,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 }
 
 /* ---- Privacy notice (PRV-01) ---- */
-.privacy { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #f8faf9; font-size: 13.5px; color: var(--muted); }
-.privacy summary { cursor: pointer; font-weight: 700; color: var(--ink); }
-.privacy dl { margin: 10px 0 0; display: grid; gap: 2px; }
-.privacy dt { font-weight: 700; color: var(--ink); margin-top: 6px; }
-.privacy dd { margin: 0; }
-.privacy p { margin: 8px 0 0; }
 
 /* ---- PWA: install button, offline banner, update prompt ---- */
 .install-btn { margin-left: auto; margin-right: 10px; border: 1px solid var(--line); background: #fff; color: var(--green);
